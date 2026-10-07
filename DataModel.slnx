@@ -1,7 +1,8 @@
 <Solution>
   <Configurations>
     <Platform Name="x64" />
-    <Platform Name="x86" />
   </Configurations>
-  <Project Path="DataModel/DataModel.vcxproj" Id="d47652c2-8e65-4d10-9827-40c3aa8c6f21" />
+  <Project Path="DataModel/DataModel.csproj">
+    <Platform Project="x64" />
+  </Project>
 </Solution>
