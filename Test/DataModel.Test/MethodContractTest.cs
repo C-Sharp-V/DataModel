@@ -307,7 +307,9 @@ internal class MethodContractTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Signature":null,"InheritDoc":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Signature":{{Null}},"InheritDoc":{{Null}}}""";
+
         MethodContract Instance = Sample.Deserialize<MethodContract>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -324,9 +326,10 @@ internal class MethodContractTest
     [Test]
     public void TestDeserializeNullCollection()
     {
-        const string NullPreconditions = """{"Signature":"ToString","Preconditions":null}""";
-        const string NullPostconditions = """{"Signature":"ToString","Postconditions":null}""";
-        const string NullExceptions = """{"Signature":"ToString","Exceptions":null}""";
+        const string Null = "null";
+        const string NullPreconditions = $$"""{"Signature":"ToString","Preconditions":{{Null}}}""";
+        const string NullPostconditions = $$"""{"Signature":"ToString","Postconditions":{{Null}}}""";
+        const string NullExceptions = $$"""{"Signature":"ToString","Exceptions":{{Null}}}""";
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(() => Sample.Deserialize<MethodContract>(NullPreconditions), Throws.TypeOf<JsonException>());

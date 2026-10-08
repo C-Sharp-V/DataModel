@@ -121,7 +121,9 @@ internal class PreconditionTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Condition":null,"Exception":null,"Description":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Condition":{{Null}},"Exception":{{Null}},"Description":{{Null}}}""";
+
         Precondition Instance = Sample.Deserialize<Precondition>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

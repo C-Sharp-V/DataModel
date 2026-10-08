@@ -124,7 +124,9 @@ internal class FullMethodNameTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Namespace":null,"TypeName":null,"Signature":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Namespace":{{Null}},"TypeName":{{Null}},"Signature":{{Null}}}""";
+
         FullMethodName Instance = Sample.Deserialize<FullMethodName>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

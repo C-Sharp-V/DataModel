@@ -167,7 +167,9 @@ internal class NamespaceContractTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Namespace":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Namespace":{{Null}}}""";
+
         NamespaceContract Instance = Sample.Deserialize<NamespaceContract>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -179,7 +181,8 @@ internal class NamespaceContractTest
     [Test]
     public void TestDeserializeNullCollection()
     {
-        const string Json = """{"Namespace":"System","Types":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Namespace":"System","Types":{{Null}}}""";
 
         Assert.That(() => Sample.Deserialize<NamespaceContract>(Json), Throws.TypeOf<JsonException>());
     }

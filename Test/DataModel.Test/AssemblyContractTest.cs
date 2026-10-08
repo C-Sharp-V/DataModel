@@ -184,7 +184,9 @@ internal class AssemblyContractTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Hash":null,"Name":null,"Version":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Hash":{{Null}},"Name":{{Null}},"Version":{{Null}}}""";
+
         AssemblyContract Instance = Sample.Deserialize<AssemblyContract>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -198,7 +200,8 @@ internal class AssemblyContractTest
     [Test]
     public void TestDeserializeNullCollection()
     {
-        const string Json = """{"Hash":"0123456789ABCDEF","Namespaces":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Hash":"0123456789ABCDEF","Namespaces":{{Null}}}""";
 
         Assert.That(() => Sample.Deserialize<AssemblyContract>(Json), Throws.TypeOf<JsonException>());
     }
@@ -218,7 +221,9 @@ internal class AssemblyContractTest
     [Test]
     public void TestDeserializeWithContext()
     {
-        const string Json = """{"Namespaces":[{"Types":[{"Methods":[{"Preconditions":[{}],"Postconditions":[{}],"Exceptions":[{}]}]}]}]}""";
+        const string EmptyObject = "{}";
+        const string Json = $$"""{"Namespaces":[{"Types":[{"Methods":[{"Preconditions":[{{EmptyObject}}],"Postconditions":[{{EmptyObject}}],"Exceptions":[{{EmptyObject}}]}]}]}]}""";
+
         AssemblyContract Instance = Sample.DeserializeWithContext(Json);
         MethodContract Method = Instance.Namespaces[0].Types[0].Methods[0];
 

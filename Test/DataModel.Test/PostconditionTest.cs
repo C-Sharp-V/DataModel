@@ -111,7 +111,9 @@ internal class PostconditionTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Condition":null,"Description":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Condition":{{Null}},"Description":{{Null}}}""";
+
         Postcondition Instance = Sample.Deserialize<Postcondition>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

@@ -115,7 +115,9 @@ internal class FullTypeNameTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Namespace":null,"TypeName":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Namespace":{{Null}},"TypeName":{{Null}}}""";
+
         FullTypeName Instance = Sample.Deserialize<FullTypeName>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();

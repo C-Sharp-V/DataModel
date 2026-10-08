@@ -167,7 +167,9 @@ internal class TypeContractTest
     [Test]
     public void TestDeserializeNull()
     {
-        const string Json = """{"Signature":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Signature":{{Null}}}""";
+
         TypeContract Instance = Sample.Deserialize<TypeContract>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -179,7 +181,8 @@ internal class TypeContractTest
     [Test]
     public void TestDeserializeNullCollection()
     {
-        const string Json = """{"Signature":"System.Int32","Methods":null}""";
+        const string Null = "null";
+        const string Json = $$"""{"Signature":"System.Int32","Methods":{{Null}}}""";
 
         Assert.That(() => Sample.Deserialize<TypeContract>(Json), Throws.TypeOf<JsonException>());
     }
