@@ -1,34 +1,33 @@
 namespace CSharpV.Models;
 
+using System;
 using System.Collections.Immutable;
+using System.Linq;
 
 /// <summary>
 /// Represents the contract of a namespace.
 /// </summary>
-public record NamespaceContract
+/// <param name="Namespace">The namespace qualified name.</param>
+/// <param name="Types">The list of declaring types in the namespace.</param>
+public record NamespaceContract(string Namespace, ImmutableArray<TypeContract> Types)
 {
-    #region Init
-    /// <summary>
-    /// Initializes a new instance of the <see cref="NamespaceContract"/> class.
-    /// </summary>
-    /// <param name="namespace">The namespace qualified name.</param>
-    /// <param name="types">The list of declaring types in the namespace.</param>
-    public NamespaceContract(string @namespace, ImmutableArray<TypeContract> types)
-    {
-        Namespace = @namespace;
-        Types = types;
-    }
-    #endregion
-
     #region Properties
-    /// <summary>
-    /// Gets the namespace qualified name.
-    /// </summary>
-    public string Namespace { get; init; }
-
     /// <summary>
     /// Gets the list of declaring types in the namespace.
     /// </summary>
-    public ImmutableArray<TypeContract> Types { get; init; }
+    public ImmutableArray<TypeContract> Types { get; init => field = value.IsDefault ? [] : value; } = Types.IsDefault ? [] : Types;
+    #endregion
+
+    #region Equality
+    /// <inheritdoc/>
+    public virtual bool Equals(NamespaceContract? other)
+        => other is not null &&
+           EqualityContract == other.EqualityContract &&
+           Namespace == other.Namespace &&
+           Types.SequenceEqual(other.Types);
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+        => HashCode.Combine(EqualityContract, Namespace, SequenceHash.Combine(Types));
     #endregion
 }

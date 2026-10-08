@@ -27,7 +27,7 @@ internal static class Sample
         => new(condition, PostconditionDescription);
 
     public static MethodContract CreateMethodContract(string signature = MethodSignature)
-        => new(signature, inheritDoc: null, [CreatePrecondition()], [CreatePostcondition()], [CreateFullTypeName()], noThrow: false);
+        => new(signature, InheritDoc: null, [CreatePrecondition()], [CreatePostcondition()], [CreateFullTypeName()], NoThrow: false);
 
     public static TypeContract CreateTypeContract(string signature = TypeSignature)
         => new(signature, [CreateMethodContract()]);

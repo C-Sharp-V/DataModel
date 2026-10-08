@@ -1,67 +1,62 @@
 namespace CSharpV.Models;
 
+using System;
 using System.Collections.Immutable;
+using System.Linq;
 
 /// <summary>
 /// Represents the contract of a method.
 /// </summary>
-public record MethodContract
+/// <param name="Signature">The method signature, including its name and parameter types.</param>
+/// <param name="InheritDoc">The full name of the method whose documentation is inherited, or <see langword="null"/> if nothing is inherited.</param>
+/// <param name="Preconditions">The list of the method's preconditions.</param>
+/// <param name="Postconditions">The list of the method's postconditions.</param>
+/// <param name="Exceptions">The list of exceptions the method can throw that are not already listed in <paramref name="Preconditions"/>.</param>
+/// <param name="NoThrow"><see langword="true"/> if the method is known not to throw exceptions other than those associated with preconditions; otherwise, <see langword="false"/>.</param>
+public record MethodContract(string Signature,
+                             FullMethodName? InheritDoc,
+                             ImmutableArray<Precondition> Preconditions,
+                             ImmutableArray<Postcondition> Postconditions,
+                             ImmutableArray<FullTypeName> Exceptions,
+                             bool NoThrow)
 {
-    #region Init
-    /// <summary>
-    /// Initializes a new instance of the <see cref="MethodContract"/> class.
-    /// </summary>
-    /// <param name="signature">The method signature, including its name and parameter types.</param>
-    /// <param name="inheritDoc">The full name of the method whose documentation is inherited, or <see langword="null"/> if nothing is inherited.</param>
-    /// <param name="preconditions">The list of the method's preconditions.</param>
-    /// <param name="postconditions">The list of the method's postconditions.</param>
-    /// <param name="exceptions">The list of exceptions the method can throw that are not already listed in <paramref name="preconditions"/>.</param>
-    /// <param name="noThrow"><see langword="true"/> if the method is known not to throw exceptions other than those associated with preconditions; otherwise, <see langword="false"/>.</param>
-    public MethodContract(string signature,
-                          FullMethodName? inheritDoc,
-                          ImmutableArray<Precondition> preconditions,
-                          ImmutableArray<Postcondition> postconditions,
-                          ImmutableArray<FullTypeName> exceptions,
-                          bool noThrow)
-    {
-        Signature = signature;
-        InheritDoc = inheritDoc;
-        Preconditions = preconditions;
-        Postconditions = postconditions;
-        Exceptions = exceptions;
-        NoThrow = noThrow;
-    }
-    #endregion
-
     #region Properties
-    /// <summary>
-    /// Gets the method signature, including its name and parameter types.
-    /// </summary>
-    public string Signature { get; init; }
-
-    /// <summary>
-    /// Gets the full name of the method whose documentation is inherited, or <see langword="null"/> if nothing is inherited.
-    /// </summary>
-    public FullMethodName? InheritDoc { get; init; }
-
     /// <summary>
     /// Gets the list of the method's preconditions.
     /// </summary>
-    public ImmutableArray<Precondition> Preconditions { get; init; }
+    public ImmutableArray<Precondition> Preconditions { get; init => field = value.IsDefault ? [] : value; } = Preconditions.IsDefault ? [] : Preconditions;
 
     /// <summary>
     /// Gets the list of the method's postconditions.
     /// </summary>
-    public ImmutableArray<Postcondition> Postconditions { get; init; }
+    public ImmutableArray<Postcondition> Postconditions { get; init => field = value.IsDefault ? [] : value; } = Postconditions.IsDefault ? [] : Postconditions;
 
     /// <summary>
     /// Gets the list of exceptions the method can throw that are not already listed in <see cref="Preconditions"/>.
     /// </summary>
-    public ImmutableArray<FullTypeName> Exceptions { get; init; }
+    public ImmutableArray<FullTypeName> Exceptions { get; init => field = value.IsDefault ? [] : value; } = Exceptions.IsDefault ? [] : Exceptions;
+    #endregion
 
-    /// <summary>
-    /// Gets a value indicating whether the method is known not to throw exceptions other than those associated with preconditions.
-    /// </summary>
-    public bool NoThrow { get; init; }
+    #region Equality
+    /// <inheritdoc/>
+    public virtual bool Equals(MethodContract? other)
+        => other is not null &&
+           EqualityContract == other.EqualityContract &&
+           Signature == other.Signature &&
+           InheritDoc == other.InheritDoc &&
+           Preconditions.SequenceEqual(other.Preconditions) &&
+           Postconditions.SequenceEqual(other.Postconditions) &&
+           Exceptions.SequenceEqual(other.Exceptions) &&
+           NoThrow == other.NoThrow;
+
+    /// <inheritdoc/>
+    public override int GetHashCode()
+        => HashCode.Combine(EqualityContract,
+                            Signature,
+                            InheritDoc,
+                            SequenceHash.Combine(Preconditions),
+                            SequenceHash.Combine(Postconditions),
+                            SequenceHash.Combine(Exceptions),
+                            NoThrow);
     #endregion
 }

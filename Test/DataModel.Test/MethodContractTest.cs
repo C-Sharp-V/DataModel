@@ -14,7 +14,7 @@ internal class MethodContractTest
         Precondition Precondition = Sample.CreatePrecondition();
         Postcondition Postcondition = Sample.CreatePostcondition();
         FullTypeName Exception = Sample.CreateFullTypeName();
-        MethodContract Instance = new(Signature, inheritDoc: null, [Precondition], [Postcondition], [Exception], noThrow: false);
+        MethodContract Instance = new(Signature, InheritDoc: null, [Precondition], [Postcondition], [Exception], NoThrow: false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Signature, Is.EqualTo(Signature));
@@ -32,7 +32,7 @@ internal class MethodContractTest
     public void TestInheritDoc()
     {
         FullMethodName InheritDoc = Sample.CreateFullMethodName();
-        MethodContract Instance = new("Parse(System.String)", InheritDoc, [], [], [], noThrow: false);
+        MethodContract Instance = new("Parse(System.String)", InheritDoc, [], [], [], NoThrow: false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.InheritDoc, Is.SameAs(InheritDoc));
@@ -45,8 +45,8 @@ internal class MethodContractTest
     public void TestNoValidation()
     {
         FullMethodName InheritDoc = Sample.CreateFullMethodName();
-        MethodContract NoThrowWithExceptions = new(string.Empty, inheritDoc: null, [], [], [Sample.CreateFullTypeName()], noThrow: true);
-        MethodContract InheritDocWithContent = new("Parse(System.String)", InheritDoc, [Sample.CreatePrecondition()], [Sample.CreatePostcondition()], [Sample.CreateFullTypeName()], noThrow: true);
+        MethodContract NoThrowWithExceptions = new(string.Empty, InheritDoc: null, [], [], [Sample.CreateFullTypeName()], NoThrow: true);
+        MethodContract InheritDocWithContent = new("Parse(System.String)", InheritDoc, [Sample.CreatePrecondition()], [Sample.CreatePostcondition()], [Sample.CreateFullTypeName()], NoThrow: true);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(NoThrowWithExceptions.Signature, Is.Empty);
@@ -65,7 +65,7 @@ internal class MethodContractTest
         Precondition Precondition = Sample.CreatePrecondition();
         Postcondition Postcondition = Sample.CreatePostcondition();
         FullTypeName Exception = Sample.CreateFullTypeName();
-        MethodContract Instance = new("Parse(System.String)", inheritDoc: null, [Precondition, Precondition], [Postcondition, Postcondition], [Exception, Exception], noThrow: false);
+        MethodContract Instance = new("Parse(System.String)", InheritDoc: null, [Precondition, Precondition], [Postcondition, Postcondition], [Exception, Exception], NoThrow: false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Preconditions, Has.Length.EqualTo(2));
@@ -76,7 +76,7 @@ internal class MethodContractTest
     [Test]
     public void TestDefaultCollections()
     {
-        MethodContract Instance = new("Parse(System.String)", inheritDoc: null, preconditions: default, postconditions: default, exceptions: default, noThrow: false);
+        MethodContract Instance = new("Parse(System.String)", InheritDoc: null, Preconditions: default, Postconditions: default, Exceptions: default, NoThrow: false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Preconditions.IsDefault, Is.False);
@@ -118,6 +118,23 @@ internal class MethodContractTest
     }
 
     [Test]
+    public void TestCollectionsInCopy()
+    {
+        Precondition Precondition = Sample.CreatePrecondition("text.Length > 0");
+        Postcondition Postcondition = Sample.CreatePostcondition("result < 10");
+        FullTypeName Exception = Sample.CreateFullTypeName("FormatException");
+        MethodContract Copy = Sample.CreateMethodContract() with { Preconditions = [Precondition], Postconditions = [Postcondition], Exceptions = [Exception] };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Preconditions, Has.Length.EqualTo(1));
+        Assert.That(Copy.Preconditions[0], Is.SameAs(Precondition));
+        Assert.That(Copy.Postconditions, Has.Length.EqualTo(1));
+        Assert.That(Copy.Postconditions[0], Is.SameAs(Postcondition));
+        Assert.That(Copy.Exceptions, Has.Length.EqualTo(1));
+        Assert.That(Copy.Exceptions[0], Is.SameAs(Exception));
+    }
+
+    [Test]
     public void TestEqual()
     {
         MethodContract First = Sample.CreateMethodContract();
@@ -129,8 +146,8 @@ internal class MethodContractTest
     [Test]
     public void TestEqualWithInheritDoc()
     {
-        MethodContract First = new("Parse(System.String)", Sample.CreateFullMethodName(), [], [], [], noThrow: false);
-        MethodContract Second = new("Parse(System.String)", Sample.CreateFullMethodName(), [], [], [], noThrow: false);
+        MethodContract First = new("Parse(System.String)", Sample.CreateFullMethodName(), [], [], [], NoThrow: false);
+        MethodContract Second = new("Parse(System.String)", Sample.CreateFullMethodName(), [], [], [], NoThrow: false);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(First, Is.EqualTo(Second));
@@ -233,11 +250,11 @@ internal class MethodContractTest
     }
 
     private static MethodContract CreateWithPreconditions(ImmutableArray<Precondition> preconditions)
-        => new("Parse(System.String)", inheritDoc: null, preconditions, [], [], noThrow: false);
+        => new("Parse(System.String)", InheritDoc: null, preconditions, [], [], NoThrow: false);
 
     private static MethodContract CreateWithPostconditions(ImmutableArray<Postcondition> postconditions)
-        => new("Parse(System.String)", inheritDoc: null, [], postconditions, [], noThrow: false);
+        => new("Parse(System.String)", InheritDoc: null, [], postconditions, [], NoThrow: false);
 
     private static MethodContract CreateWithExceptions(ImmutableArray<FullTypeName> exceptions)
-        => new("Parse(System.String)", inheritDoc: null, [], [], exceptions, noThrow: false);
+        => new("Parse(System.String)", InheritDoc: null, [], [], exceptions, NoThrow: false);
 }

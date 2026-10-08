@@ -41,7 +41,7 @@ internal class NamespaceContractTest
     [Test]
     public void TestDefaultCollection()
     {
-        NamespaceContract Instance = new("System", types: default);
+        NamespaceContract Instance = new("System", Types: default);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Types.IsDefault, Is.False);
@@ -56,6 +56,17 @@ internal class NamespaceContractTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Copy.Types.IsDefault, Is.False);
         Assert.That(Copy.Types, Is.Empty);
+    }
+
+    [Test]
+    public void TestCollectionInCopy()
+    {
+        TypeContract Type = Sample.CreateTypeContract("System.Int64");
+        NamespaceContract Copy = Sample.CreateNamespaceContract() with { Types = [Type] };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Types, Has.Length.EqualTo(1));
+        Assert.That(Copy.Types[0], Is.SameAs(Type));
     }
 
     [Test]

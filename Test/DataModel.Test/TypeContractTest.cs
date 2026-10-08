@@ -41,7 +41,7 @@ internal class TypeContractTest
     [Test]
     public void TestDefaultCollection()
     {
-        TypeContract Instance = new("System.Int32", methods: default);
+        TypeContract Instance = new("System.Int32", Methods: default);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Methods.IsDefault, Is.False);
@@ -56,6 +56,17 @@ internal class TypeContractTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Copy.Methods.IsDefault, Is.False);
         Assert.That(Copy.Methods, Is.Empty);
+    }
+
+    [Test]
+    public void TestCollectionInCopy()
+    {
+        MethodContract Method = Sample.CreateMethodContract("ToString");
+        TypeContract Copy = Sample.CreateTypeContract() with { Methods = [Method] };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Methods, Has.Length.EqualTo(1));
+        Assert.That(Copy.Methods[0], Is.SameAs(Method));
     }
 
     [Test]

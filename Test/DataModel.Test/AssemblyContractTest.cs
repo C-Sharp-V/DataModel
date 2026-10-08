@@ -48,7 +48,7 @@ internal class AssemblyContractTest
     [Test]
     public void TestDefaultCollection()
     {
-        AssemblyContract Instance = new("0123456789ABCDEF", "System.Runtime", "10.0.0.0", namespaces: default);
+        AssemblyContract Instance = new("0123456789ABCDEF", "System.Runtime", "10.0.0.0", Namespaces: default);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespaces.IsDefault, Is.False);
@@ -63,6 +63,17 @@ internal class AssemblyContractTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Copy.Namespaces.IsDefault, Is.False);
         Assert.That(Copy.Namespaces, Is.Empty);
+    }
+
+    [Test]
+    public void TestCollectionInCopy()
+    {
+        NamespaceContract Namespace = Sample.CreateNamespaceContract("System.Text");
+        AssemblyContract Copy = Sample.CreateAssemblyContract() with { Namespaces = [Namespace] };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Namespaces, Has.Length.EqualTo(1));
+        Assert.That(Copy.Namespaces[0], Is.SameAs(Namespace));
     }
 
     [Test]
