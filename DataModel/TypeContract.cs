@@ -2,6 +2,7 @@ namespace CSharpV.Models;
 
 using System;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Linq;
 
 /// <summary>
@@ -9,6 +10,7 @@ using System.Linq;
 /// </summary>
 /// <param name="Signature">The declaring type signature, including its namespace and name.</param>
 /// <param name="Methods">The list of methods in the declaring type.</param>
+[DebuggerDisplay("{Signature,nq}")]
 public record TypeContract(string Signature, ImmutableArray<MethodContract> Methods)
 {
     #region Properties

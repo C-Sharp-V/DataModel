@@ -2,6 +2,7 @@ namespace CSharpV.Models;
 
 using System;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Linq;
 
 /// <summary>
@@ -13,6 +14,7 @@ using System.Linq;
 /// <param name="Postconditions">The list of the method's postconditions.</param>
 /// <param name="Exceptions">The list of exceptions the method can throw that are not already listed in <paramref name="Preconditions"/>.</param>
 /// <param name="NoThrow"><see langword="true"/> if the method is known not to throw exceptions other than those associated with preconditions; otherwise, <see langword="false"/>.</param>
+[DebuggerDisplay("{Signature,nq}")]
 public record MethodContract(string Signature,
                              FullMethodName? InheritDoc,
                              ImmutableArray<Precondition> Preconditions,

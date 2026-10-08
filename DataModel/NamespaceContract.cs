@@ -2,6 +2,7 @@ namespace CSharpV.Models;
 
 using System;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Linq;
 
 /// <summary>
@@ -9,6 +10,7 @@ using System.Linq;
 /// </summary>
 /// <param name="Namespace">The namespace qualified name.</param>
 /// <param name="Types">The list of declaring types in the namespace.</param>
+[DebuggerDisplay("{Namespace,nq}")]
 public record NamespaceContract(string Namespace, ImmutableArray<TypeContract> Types)
 {
     #region Properties
