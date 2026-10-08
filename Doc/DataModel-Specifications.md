@@ -23,6 +23,25 @@ If a member is of type `String` and expected to contain a value in a specific fo
 
 The same applies when different strings are expected to hold the same value (the same namespace, for instance): the data model does not check that they are consistent.
 
+### JSON Deserialization
+
+An instance of any class of the data model can be obtained by deserializing a file in JSON format with the `System.Text.Json` deserializer. No custom converter is needed. A source-generated `JsonSerializerContext` may be required, for instance when the deserializing code is published with Native AOT.
+
+In the JSON file, an object represents an instance of a class and has one property per member of that class, with the name of the member. A collection is represented by a JSON array.
+
+The code that implements the data model must allow this deserialization. In particular, when the property for a member is missing from the JSON file, deserialization succeeds and the member is initialized according to its type:
++ A `String` member is initialized with the empty string.
++ A collection member is initialized with an empty collection.
++ A `Boolean` member is initialized with `false`.
++ A member that can be null is initialized with `null`.
++ A member whose type is a class of the data model, and that cannot be null, is initialized with an instance of that class whose members are themselves initialized according to these rules.
+
+A property that is present with the value `null` is handled as if it were missing.
+
+As a result, an instance obtained from deserialization offers the same guarantees as an instance created with a constructor: a member of a non-nullable reference type is never `null`, and a collection of type `ImmutableArray<T>` is never the `default` value for that type.
+
+An instance obtained from deserialization can be invalid because of its content: a string that is empty or does not follow the expected format, strings that are not consistent with each other, or a combination of members described as invalid in this document. These are the same cases as for an instance created with a constructor, and they are handled the same way: the data model does not check them.
+
 ## Limitations
 
 This specification does not cover every C# construct. Any construct that this data model cannot represent, such as nested types or types outside a namespace, must be considered unsupported by the entire framework that uses it. How this is handled is outside the scope of this document.
