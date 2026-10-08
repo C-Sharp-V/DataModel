@@ -100,6 +100,15 @@ internal class TypeContractTest
     }
 
     [Test]
+    public void TestHashCodeOfDifferentItems()
+    {
+        TypeContract Instance = Sample.CreateTypeContract() with { Methods = [Sample.CreateMethodContract("Parse(System.String)")] };
+        TypeContract Other = Instance with { Methods = [Sample.CreateMethodContract("ToString")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
     public void TestNotEqual()
     {
         MethodContract First = Sample.CreateMethodContract("Parse(System.String)");

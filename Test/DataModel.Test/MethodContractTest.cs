@@ -165,6 +165,33 @@ internal class MethodContractTest
     }
 
     [Test]
+    public void TestHashCodeOfDifferentPreconditions()
+    {
+        MethodContract Instance = Sample.CreateMethodContract() with { Preconditions = [Sample.CreatePrecondition("value is not null")] };
+        MethodContract Other = Instance with { Preconditions = [Sample.CreatePrecondition("value.Length > 0")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
+    public void TestHashCodeOfDifferentPostconditions()
+    {
+        MethodContract Instance = Sample.CreateMethodContract() with { Postconditions = [Sample.CreatePostcondition("result >= 0")] };
+        MethodContract Other = Instance with { Postconditions = [Sample.CreatePostcondition("result > 0")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
+    public void TestHashCodeOfDifferentExceptions()
+    {
+        MethodContract Instance = Sample.CreateMethodContract() with { Exceptions = [Sample.CreateFullTypeName("ArgumentException")] };
+        MethodContract Other = Instance with { Exceptions = [Sample.CreateFullTypeName("FormatException")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
     public void TestNotEqual()
     {
         MethodContract Instance = Sample.CreateMethodContract();

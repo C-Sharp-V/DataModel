@@ -107,6 +107,15 @@ internal class AssemblyContractTest
     }
 
     [Test]
+    public void TestHashCodeOfDifferentItems()
+    {
+        AssemblyContract Instance = Sample.CreateAssemblyContract() with { Namespaces = [Sample.CreateNamespaceContract("System")] };
+        AssemblyContract Other = Instance with { Namespaces = [Sample.CreateNamespaceContract("System.Text")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
     public void TestNotEqual()
     {
         NamespaceContract First = Sample.CreateNamespaceContract("System");

@@ -100,6 +100,15 @@ internal class NamespaceContractTest
     }
 
     [Test]
+    public void TestHashCodeOfDifferentItems()
+    {
+        NamespaceContract Instance = Sample.CreateNamespaceContract() with { Types = [Sample.CreateTypeContract("System.Int32")] };
+        NamespaceContract Other = Instance with { Types = [Sample.CreateTypeContract("System.Int64")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
     public void TestNotEqual()
     {
         TypeContract First = Sample.CreateTypeContract("System.Int32");
