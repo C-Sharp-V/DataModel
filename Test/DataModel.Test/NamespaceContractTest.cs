@@ -1,0 +1,130 @@
+namespace CSharpV.Models.Test;
+
+using System;
+using NUnit.Framework;
+
+[TestFixture]
+internal class NamespaceContractTest
+{
+    [Test]
+    public void TestMembers()
+    {
+        const string Namespace = "System.Collections.Generic";
+        TypeContract Type = Sample.CreateTypeContract();
+        NamespaceContract Instance = new(Namespace, [Type]);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
+        Assert.That(Instance.Types, Has.Length.EqualTo(1));
+        Assert.That(Instance.Types[0], Is.SameAs(Type));
+    }
+
+    [Test]
+    public void TestNoValidation()
+    {
+        NamespaceContract Instance = new(string.Empty, []);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.Types, Is.Empty);
+    }
+
+    [Test]
+    public void TestDuplicates()
+    {
+        TypeContract Type = Sample.CreateTypeContract();
+        NamespaceContract Instance = new("System", [Type, Type]);
+
+        Assert.That(Instance.Types, Has.Length.EqualTo(2));
+    }
+
+    [Test]
+    public void TestDefaultCollection()
+    {
+        NamespaceContract Instance = new("System", types: default);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Types.IsDefault, Is.False);
+        Assert.That(Instance.Types, Is.Empty);
+    }
+
+    [Test]
+    public void TestDefaultCollectionInCopy()
+    {
+        NamespaceContract Copy = Sample.CreateNamespaceContract() with { Types = default };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Types.IsDefault, Is.False);
+        Assert.That(Copy.Types, Is.Empty);
+    }
+
+    [Test]
+    public void TestEqual()
+    {
+        NamespaceContract First = Sample.CreateNamespaceContract();
+        NamespaceContract Second = Sample.CreateNamespaceContract();
+
+        Assert.That(First, Is.EqualTo(Second));
+    }
+
+    [Test]
+    public void TestEqualEmpty()
+    {
+        NamespaceContract First = new("System", []);
+        NamespaceContract Second = new("System", []);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(First, Is.EqualTo(Second));
+        Assert.That(First.GetHashCode(), Is.EqualTo(Second.GetHashCode()));
+    }
+
+    [Test]
+    public void TestHashCode()
+    {
+        NamespaceContract First = Sample.CreateNamespaceContract();
+        NamespaceContract Second = Sample.CreateNamespaceContract();
+
+        Assert.That(First.GetHashCode(), Is.EqualTo(Second.GetHashCode()));
+    }
+
+    [Test]
+    public void TestNotEqual()
+    {
+        TypeContract First = Sample.CreateTypeContract("System.Int32");
+        TypeContract Second = Sample.CreateTypeContract("System.Int64");
+        NamespaceContract Instance = new("System", [First, Second]);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance, Is.Not.EqualTo(new NamespaceContract("System.Text", [First, Second])));
+        Assert.That(Instance, Is.Not.EqualTo(new NamespaceContract("System", [First, First])));
+        Assert.That(Instance, Is.Not.EqualTo(new NamespaceContract("System", [Second, First])));
+        Assert.That(Instance, Is.Not.EqualTo(new NamespaceContract("System", [First])));
+        Assert.That(Instance, Is.Not.EqualTo(new NamespaceContract("System", [])));
+    }
+
+    [Test]
+    public void TestNotEqualToNullOrOtherType()
+    {
+        NamespaceContract Instance = Sample.CreateNamespaceContract();
+        object OtherType = Sample.CreateAssemblyContract();
+        // NUnit does not call Equals when one side is null, so the method is called directly.
+        bool IsEqualToNull = Instance.Equals(Sample.CreateNull<NamespaceContract>());
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance, Is.Not.EqualTo(OtherType));
+        Assert.That(IsEqualToNull, Is.False);
+    }
+
+    [Test]
+    public void TestCopy()
+    {
+        const string OtherNamespace = "System.Text";
+        NamespaceContract Instance = Sample.CreateNamespaceContract();
+        NamespaceContract Copy = Instance with { Namespace = OtherNamespace };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Namespace, Is.EqualTo(OtherNamespace));
+        Assert.That(Copy.Types, Is.EqualTo(Instance.Types));
+        Assert.That(Instance.Namespace, Is.EqualTo(Sample.Namespace));
+    }
+}
