@@ -22,6 +22,11 @@ public record MethodContract(string Signature,
 {
     #region Properties
     /// <summary>
+    /// Gets the method signature, including its name and parameter types.
+    /// </summary>
+    public string Signature { get; init; } = Signature ?? string.Empty;
+
+    /// <summary>
     /// Gets the list of the method's preconditions.
     /// </summary>
     public ImmutableArray<Precondition> Preconditions { get; init => field = value.IsDefault ? [] : value; } = Preconditions.IsDefault ? [] : Preconditions;

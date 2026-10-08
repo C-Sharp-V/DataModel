@@ -1,6 +1,7 @@
 namespace CSharpV.Models.Test;
 
 using System;
+using System.Text.Json;
 using NUnit.Framework;
 
 [TestFixture]
@@ -137,5 +138,49 @@ internal class NamespaceContractTest
         Assert.That(Copy.Namespace, Is.EqualTo(OtherNamespace));
         Assert.That(Copy.Types, Is.EqualTo(Instance.Types));
         Assert.That(Instance.Namespace, Is.EqualTo(Sample.Namespace));
+    }
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Namespace = "System.Collections.Generic";
+        const string Json = $$"""{"Namespace":"{{Namespace}}","Types":[{},{}]}""";
+
+        NamespaceContract Instance = Sample.Deserialize<NamespaceContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
+        Assert.That(Instance.Types, Has.Length.EqualTo(2));
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        NamespaceContract Instance = Sample.Deserialize<NamespaceContract>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.Types.IsDefault, Is.False);
+        Assert.That(Instance.Types, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Namespace":null}""";
+        NamespaceContract Instance = Sample.Deserialize<NamespaceContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.Types.IsDefault, Is.False);
+        Assert.That(Instance.Types, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNullCollection()
+    {
+        const string Json = """{"Namespace":"System","Types":null}""";
+
+        Assert.That(() => Sample.Deserialize<NamespaceContract>(Json), Throws.TypeOf<JsonException>());
     }
 }

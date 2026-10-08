@@ -93,4 +93,43 @@ internal class FullMethodNameTest
         Assert.That(Copy, Is.EqualTo(new FullMethodName(Namespace, TypeName, OtherSignature)));
         Assert.That(Instance.Signature, Is.EqualTo(Signature));
     }
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Namespace = "System";
+        const string TypeName = "Int32";
+        const string Signature = "Parse(System.String)";
+        const string Json = $$"""{"Namespace":"{{Namespace}}","TypeName":"{{TypeName}}","Signature":"{{Signature}}"}""";
+
+        FullMethodName Instance = Sample.Deserialize<FullMethodName>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
+        Assert.That(Instance.TypeName, Is.EqualTo(TypeName));
+        Assert.That(Instance.Signature, Is.EqualTo(Signature));
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        FullMethodName Instance = Sample.Deserialize<FullMethodName>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.TypeName, Is.Empty);
+        Assert.That(Instance.Signature, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Namespace":null,"TypeName":null,"Signature":null}""";
+        FullMethodName Instance = Sample.Deserialize<FullMethodName>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.TypeName, Is.Empty);
+        Assert.That(Instance.Signature, Is.Empty);
+    }
 }

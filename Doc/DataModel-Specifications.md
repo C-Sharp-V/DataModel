@@ -36,7 +36,7 @@ The code that implements the data model must allow this deserialization. In part
 + A member that can be null is initialized with `null`.
 + A member whose type is a class of the data model, and that cannot be null, is initialized with an instance of that class whose members are themselves initialized according to these rules.
 
-A property that is present with the value `null` is handled as if it were missing.
+A property that is present with the value `null` is handled as if it were missing, unless the member is a collection. For a collection member, the value `null` is invalid: deserialization fails and no instance is returned.
 
 As a result, an instance obtained from deserialization offers the same guarantees as an instance created with a constructor: a member of a non-nullable reference type is never `null`, and a collection of type `ImmutableArray<T>` is never the `default` value for that type.
 

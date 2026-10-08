@@ -13,6 +13,11 @@ public record TypeContract(string Signature, ImmutableArray<MethodContract> Meth
 {
     #region Properties
     /// <summary>
+    /// Gets the declaring type signature, including its namespace and name.
+    /// </summary>
+    public string Signature { get; init; } = Signature ?? string.Empty;
+
+    /// <summary>
     /// Gets the list of methods in the declaring type.
     /// </summary>
     public ImmutableArray<MethodContract> Methods { get; init => field = value.IsDefault ? [] : value; } = Methods.IsDefault ? [] : Methods;

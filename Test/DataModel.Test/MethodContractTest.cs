@@ -2,6 +2,7 @@ namespace CSharpV.Models.Test;
 
 using System;
 using System.Collections.Immutable;
+using System.Text.Json;
 using NUnit.Framework;
 
 [TestFixture]
@@ -257,4 +258,79 @@ internal class MethodContractTest
 
     private static MethodContract CreateWithExceptions(ImmutableArray<FullTypeName> exceptions)
         => new("Parse(System.String)", InheritDoc: null, [], [], exceptions, NoThrow: false);
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Signature = "ToString";
+        const string Namespace = "System";
+        const string TypeName = "Object";
+        const string Json = $$"""
+            {
+                "Signature": "{{Signature}}",
+                "InheritDoc": { "Namespace": "{{Namespace}}", "TypeName": "{{TypeName}}", "Signature": "{{Signature}}" },
+                "Preconditions": [{}],
+                "Postconditions": [{}, {}],
+                "Exceptions": [{}, {}, {}],
+                "NoThrow": true
+            }
+            """;
+
+        MethodContract Instance = Sample.Deserialize<MethodContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.EqualTo(Signature));
+        Assert.That(Instance.InheritDoc, Is.EqualTo(new FullMethodName(Namespace, TypeName, Signature)));
+        Assert.That(Instance.Preconditions, Has.Length.EqualTo(1));
+        Assert.That(Instance.Postconditions, Has.Length.EqualTo(2));
+        Assert.That(Instance.Exceptions, Has.Length.EqualTo(3));
+        Assert.That(Instance.NoThrow, Is.True);
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        MethodContract Instance = Sample.Deserialize<MethodContract>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(Instance.InheritDoc, Is.Null);
+        Assert.That(Instance.Preconditions.IsDefault, Is.False);
+        Assert.That(Instance.Preconditions, Is.Empty);
+        Assert.That(Instance.Postconditions.IsDefault, Is.False);
+        Assert.That(Instance.Postconditions, Is.Empty);
+        Assert.That(Instance.Exceptions.IsDefault, Is.False);
+        Assert.That(Instance.Exceptions, Is.Empty);
+        Assert.That(Instance.NoThrow, Is.False);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Signature":null,"InheritDoc":null}""";
+        MethodContract Instance = Sample.Deserialize<MethodContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(Instance.InheritDoc, Is.Null);
+        Assert.That(Instance.Preconditions.IsDefault, Is.False);
+        Assert.That(Instance.Preconditions, Is.Empty);
+        Assert.That(Instance.Postconditions.IsDefault, Is.False);
+        Assert.That(Instance.Postconditions, Is.Empty);
+        Assert.That(Instance.Exceptions.IsDefault, Is.False);
+        Assert.That(Instance.Exceptions, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNullCollection()
+    {
+        const string NullPreconditions = """{"Signature":"ToString","Preconditions":null}""";
+        const string NullPostconditions = """{"Signature":"ToString","Postconditions":null}""";
+        const string NullExceptions = """{"Signature":"ToString","Exceptions":null}""";
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(() => Sample.Deserialize<MethodContract>(NullPreconditions), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.Deserialize<MethodContract>(NullPostconditions), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.Deserialize<MethodContract>(NullExceptions), Throws.TypeOf<JsonException>());
+    }
 }

@@ -87,4 +87,39 @@ internal class FullTypeNameTest
         Assert.That(Copy, Is.EqualTo(new FullTypeName(Namespace, OtherTypeName)));
         Assert.That(Instance.TypeName, Is.EqualTo(TypeName));
     }
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Namespace = "System.Collections.Generic";
+        const string TypeName = "List`1";
+        const string Json = $$"""{"Namespace":"{{Namespace}}","TypeName":"{{TypeName}}"}""";
+
+        FullTypeName Instance = Sample.Deserialize<FullTypeName>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
+        Assert.That(Instance.TypeName, Is.EqualTo(TypeName));
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        FullTypeName Instance = Sample.Deserialize<FullTypeName>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.TypeName, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Namespace":null,"TypeName":null}""";
+        FullTypeName Instance = Sample.Deserialize<FullTypeName>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.TypeName, Is.Empty);
+    }
 }

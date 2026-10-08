@@ -89,4 +89,44 @@ internal class PreconditionTest
         Assert.That(Copy.Description, Is.Empty);
         Assert.That(Instance.Description, Is.EqualTo(Sample.PreconditionDescription));
     }
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Condition = "value is not null";
+        const string Namespace = "System";
+        const string TypeName = "ArgumentNullException";
+        const string Description = "The value is not null.";
+        const string Json = $$"""{"Condition":"{{Condition}}","Exception":{"Namespace":"{{Namespace}}","TypeName":"{{TypeName}}"},"Description":"{{Description}}"}""";
+
+        Precondition Instance = Sample.Deserialize<Precondition>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Condition, Is.EqualTo(Condition));
+        Assert.That(Instance.Exception, Is.EqualTo(new FullTypeName(Namespace, TypeName)));
+        Assert.That(Instance.Description, Is.EqualTo(Description));
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        Precondition Instance = Sample.Deserialize<Precondition>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Condition, Is.Empty);
+        Assert.That(Instance.Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
+        Assert.That(Instance.Description, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Condition":null,"Exception":null,"Description":null}""";
+        Precondition Instance = Sample.Deserialize<Precondition>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Condition, Is.Empty);
+        Assert.That(Instance.Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
+        Assert.That(Instance.Description, Is.Empty);
+    }
 }

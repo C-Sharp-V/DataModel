@@ -6,4 +6,22 @@ namespace CSharpV.Models;
 /// <param name="Namespace">The namespace qualified name.</param>
 /// <param name="TypeName">The type name.</param>
 /// <param name="Signature">The method signature, including its name and parameter types.</param>
-public record FullMethodName(string Namespace, string TypeName, string Signature);
+public record FullMethodName(string Namespace, string TypeName, string Signature)
+{
+    #region Properties
+    /// <summary>
+    /// Gets the namespace qualified name.
+    /// </summary>
+    public string Namespace { get; init; } = Namespace ?? string.Empty;
+
+    /// <summary>
+    /// Gets the type name.
+    /// </summary>
+    public string TypeName { get; init; } = TypeName ?? string.Empty;
+
+    /// <summary>
+    /// Gets the method signature, including its name and parameter types.
+    /// </summary>
+    public string Signature { get; init; } = Signature ?? string.Empty;
+    #endregion
+}

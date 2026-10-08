@@ -15,6 +15,21 @@ public record AssemblyContract(string Hash, string Name, string Version, Immutab
 {
     #region Properties
     /// <summary>
+    /// Gets the hash of the documentation file from which this object was created.
+    /// </summary>
+    public string Hash { get; init; } = Hash ?? string.Empty;
+
+    /// <summary>
+    /// Gets the assembly name.
+    /// </summary>
+    public string Name { get; init; } = Name ?? string.Empty;
+
+    /// <summary>
+    /// Gets the assembly version.
+    /// </summary>
+    public string Version { get; init; } = Version ?? string.Empty;
+
+    /// <summary>
     /// Gets the list of namespaces in the assembly.
     /// </summary>
     public ImmutableArray<NamespaceContract> Namespaces { get; init => field = value.IsDefault ? [] : value; } = Namespaces.IsDefault ? [] : Namespaces;

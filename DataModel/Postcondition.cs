@@ -5,4 +5,17 @@ namespace CSharpV.Models;
 /// </summary>
 /// <param name="Condition">The C# boolean expression that is true when the method returns.</param>
 /// <param name="Description">A user-friendly description of the postcondition in plain text.</param>
-public record Postcondition(string Condition, string Description);
+public record Postcondition(string Condition, string Description)
+{
+    #region Properties
+    /// <summary>
+    /// Gets the C# boolean expression that is true when the method returns.
+    /// </summary>
+    public string Condition { get; init; } = Condition ?? string.Empty;
+
+    /// <summary>
+    /// Gets a user-friendly description of the postcondition in plain text.
+    /// </summary>
+    public string Description { get; init; } = Description ?? string.Empty;
+    #endregion
+}

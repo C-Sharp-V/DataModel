@@ -5,4 +5,17 @@ namespace CSharpV.Models;
 /// </summary>
 /// <param name="Namespace">The namespace qualified name.</param>
 /// <param name="TypeName">The type name.</param>
-public record FullTypeName(string Namespace, string TypeName);
+public record FullTypeName(string Namespace, string TypeName)
+{
+    #region Properties
+    /// <summary>
+    /// Gets the namespace qualified name.
+    /// </summary>
+    public string Namespace { get; init; } = Namespace ?? string.Empty;
+
+    /// <summary>
+    /// Gets the type name.
+    /// </summary>
+    public string TypeName { get; init; } = TypeName ?? string.Empty;
+    #endregion
+}

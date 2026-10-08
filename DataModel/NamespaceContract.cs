@@ -13,6 +13,11 @@ public record NamespaceContract(string Namespace, ImmutableArray<TypeContract> T
 {
     #region Properties
     /// <summary>
+    /// Gets the namespace qualified name.
+    /// </summary>
+    public string Namespace { get; init; } = Namespace ?? string.Empty;
+
+    /// <summary>
     /// Gets the list of declaring types in the namespace.
     /// </summary>
     public ImmutableArray<TypeContract> Types { get; init => field = value.IsDefault ? [] : value; } = Types.IsDefault ? [] : Types;

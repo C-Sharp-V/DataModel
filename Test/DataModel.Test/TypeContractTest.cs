@@ -1,6 +1,7 @@
 namespace CSharpV.Models.Test;
 
 using System;
+using System.Text.Json;
 using NUnit.Framework;
 
 [TestFixture]
@@ -137,5 +138,49 @@ internal class TypeContractTest
         Assert.That(Copy.Signature, Is.EqualTo(OtherSignature));
         Assert.That(Copy.Methods, Is.EqualTo(Instance.Methods));
         Assert.That(Instance.Signature, Is.EqualTo(Sample.TypeSignature));
+    }
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Signature = "System.Collections.Generic.List`1";
+        const string Json = $$"""{"Signature":"{{Signature}}","Methods":[{},{}]}""";
+
+        TypeContract Instance = Sample.Deserialize<TypeContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.EqualTo(Signature));
+        Assert.That(Instance.Methods, Has.Length.EqualTo(2));
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        TypeContract Instance = Sample.Deserialize<TypeContract>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(Instance.Methods.IsDefault, Is.False);
+        Assert.That(Instance.Methods, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Signature":null}""";
+        TypeContract Instance = Sample.Deserialize<TypeContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(Instance.Methods.IsDefault, Is.False);
+        Assert.That(Instance.Methods, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNullCollection()
+    {
+        const string Json = """{"Signature":"System.Int32","Methods":null}""";
+
+        Assert.That(() => Sample.Deserialize<TypeContract>(Json), Throws.TypeOf<JsonException>());
     }
 }

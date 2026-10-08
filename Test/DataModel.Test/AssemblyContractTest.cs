@@ -1,6 +1,7 @@
 namespace CSharpV.Models.Test;
 
 using System;
+using System.Text.Json;
 using NUnit.Framework;
 
 [TestFixture]
@@ -148,5 +149,99 @@ internal class AssemblyContractTest
         Assert.That(Copy.Version, Is.EqualTo(Instance.Version));
         Assert.That(Copy.Namespaces, Is.EqualTo(Instance.Namespaces));
         Assert.That(Instance.Name, Is.EqualTo(Sample.AssemblyName));
+    }
+
+    [Test]
+    public void TestDeserialize()
+    {
+        const string Hash = "0123456789ABCDEF";
+        const string Name = "System.Runtime";
+        const string Version = "10.0.0.0";
+        const string Json = $$"""{"Hash":"{{Hash}}","Name":"{{Name}}","Version":"{{Version}}","Namespaces":[{},{}]}""";
+
+        AssemblyContract Instance = Sample.Deserialize<AssemblyContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Hash, Is.EqualTo(Hash));
+        Assert.That(Instance.Name, Is.EqualTo(Name));
+        Assert.That(Instance.Version, Is.EqualTo(Version));
+        Assert.That(Instance.Namespaces, Has.Length.EqualTo(2));
+    }
+
+    [Test]
+    public void TestDeserializeMissing()
+    {
+        AssemblyContract Instance = Sample.Deserialize<AssemblyContract>("{}");
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Hash, Is.Empty);
+        Assert.That(Instance.Name, Is.Empty);
+        Assert.That(Instance.Version, Is.Empty);
+        Assert.That(Instance.Namespaces.IsDefault, Is.False);
+        Assert.That(Instance.Namespaces, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Json = """{"Hash":null,"Name":null,"Version":null}""";
+        AssemblyContract Instance = Sample.Deserialize<AssemblyContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Hash, Is.Empty);
+        Assert.That(Instance.Name, Is.Empty);
+        Assert.That(Instance.Version, Is.Empty);
+        Assert.That(Instance.Namespaces.IsDefault, Is.False);
+        Assert.That(Instance.Namespaces, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNullCollection()
+    {
+        const string Json = """{"Hash":"0123456789ABCDEF","Namespaces":null}""";
+
+        Assert.That(() => Sample.Deserialize<AssemblyContract>(Json), Throws.TypeOf<JsonException>());
+    }
+
+    [Test]
+    public void TestDeserializeTree()
+    {
+        AssemblyContract Instance = Sample.CreateAssemblyContract();
+        string Json = JsonSerializer.Serialize(Instance);
+        AssemblyContract Copy = Sample.Deserialize<AssemblyContract>(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy, Is.Not.SameAs(Instance));
+        Assert.That(Copy, Is.EqualTo(Instance));
+    }
+
+    [Test]
+    public void TestDeserializeWithContext()
+    {
+        const string Json = """{"Namespaces":[{"Types":[{"Methods":[{"Preconditions":[{}],"Postconditions":[{}],"Exceptions":[{}]}]}]}]}""";
+        AssemblyContract Instance = Sample.DeserializeWithContext(Json);
+        MethodContract Method = Instance.Namespaces[0].Types[0].Methods[0];
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Hash, Is.Empty);
+        Assert.That(Instance.Namespaces[0].Namespace, Is.Empty);
+        Assert.That(Instance.Namespaces[0].Types[0].Signature, Is.Empty);
+        Assert.That(Method.Signature, Is.Empty);
+        Assert.That(Method.InheritDoc, Is.Null);
+        Assert.That(Method.Preconditions[0].Condition, Is.Empty);
+        Assert.That(Method.Preconditions[0].Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
+        Assert.That(Method.Postconditions[0].Condition, Is.Empty);
+        Assert.That(Method.Exceptions[0].TypeName, Is.Empty);
+        Assert.That(Method.NoThrow, Is.False);
+    }
+
+    [Test]
+    public void TestDeserializeTreeWithContext()
+    {
+        AssemblyContract Instance = Sample.CreateAssemblyContract();
+        string Json = JsonSerializer.Serialize(Instance);
+        AssemblyContract Copy = Sample.DeserializeWithContext(Json);
+
+        Assert.That(Copy, Is.EqualTo(Instance));
     }
 }
