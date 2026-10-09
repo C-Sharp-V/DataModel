@@ -19,7 +19,7 @@ Unless specified otherwise, all reference types, including `String`, are non-nul
 
 All classes are grouped in the `CSharpV.Models` namespace.
 
-If a member is of type `String` and expected to contain a value in a specific format (a qualified name, for instance), the data model does not attempt to validate the string when it is populated. Instead, any code reading the member must validate its content before using it. A set of extensions, described in [this specification](Link TBD), is provided for this purpose.
+If a member is of type `String` and expected to contain a value in a specific format (a qualified name, for instance), the data model does not attempt to validate the string when it is populated. Instead, any code reading the member must validate its content before using it. A set of extensions, described in [this specification][data-model-extensions-spec], is provided for this purpose.
 
 The same applies when different strings are expected to hold the same value (the same namespace, for instance): the data model does not check that they are consistent.
 
@@ -208,3 +208,5 @@ A declaring type signature is a string that represents the name of a declaring t
 + The qualified name of the namespace in which the declaring type is defined. This is identical to the `Namespace` member of a `FullTypeName` object.
 + A dot.
 + The declaring type identifier, a valid identifier as specified in the C# language specification. If the declaring type is generic, a backtick followed by the number of type parameters it takes. This is identical to the `TypeName` member of a `FullTypeName` object.
+
+[data-model-extensions-spec]: https://github.com/C-Sharp-V/DataModelExtensions/blob/master/Doc/CSharpV-DataModelExtensions-Specification.md
