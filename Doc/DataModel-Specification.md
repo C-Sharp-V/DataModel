@@ -56,6 +56,8 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ## Data Format Descriptions
 
+### Versioning
+
 This is the specification of version 1.0 of the data model. Future versions must update the version number as follows:
 + If classes are added, only the minor version number is incremented.
 + If existing classes are modified or removed, the major version number is incremented. Changes to comments do not count. Changes to string formats count as a modification of a class.
@@ -159,6 +161,14 @@ Note: `Hash`, `Name` and `Version` are used when trying to find two closely rela
 ## String Format Descriptions
 
 Unless specified otherwise, there is no whitespace in the strings whose formats are specified in this section.
+
+### Identifiers
+
+In this document, an *identifier* is an identifier as specified in the C# language specification, without the `@` prefix that C# uses to allow a keyword as an identifier. The prefix is removed before an identifier is stored in the data model, so no string specified in this section contains it. As a consequence, a C# keyword such as `class` is a valid identifier here.
+
+This applies to every identifier in this section, including those that make up a namespace qualified name.
+
+The `IsValidIdentifier` methods described in the [extensions specification](Link TBD) implement this rule.
 
 ### Namespace Qualified Name
 
