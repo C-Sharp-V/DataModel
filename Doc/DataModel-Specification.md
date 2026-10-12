@@ -209,4 +209,4 @@ A declaring type signature is a string that represents the name of a declaring t
 + A dot.
 + The declaring type identifier, a valid identifier as specified in the C# language specification. If the declaring type is generic, a backtick followed by the number of type parameters it takes. This is identical to the `TypeName` member of a `FullTypeName` object.
 
-[data-model-extensions-spec]: https://github.com/C-Sharp-V/DataModelExtensions/blob/master/Doc/CSharpV-DataModelExtensions-Specification.md
+[data-model-extensions-spec]: https://github.com/C-Sharp-V/DataModelExtensions/blob/master/Doc/DataModelExtensions-Specification.md
