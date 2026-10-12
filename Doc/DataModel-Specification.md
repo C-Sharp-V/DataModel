@@ -60,7 +60,7 @@ This data model assumes that a namespace and a type name together identify a typ
 
 This is the specification of version 1.0 of the data model. Future versions must update the version number as follows:
 + If classes are added, only the minor version number is incremented.
-+ If existing classes are modified or removed, the major version number is incremented. Changes to comments do not count. Changes to string formats count as a modification of a class.
++ If existing classes are modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Changes to string formats count as a modification of a class.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 
