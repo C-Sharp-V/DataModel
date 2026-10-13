@@ -164,11 +164,9 @@ Unless specified otherwise, there is no whitespace in the strings whose formats 
 
 ### Identifiers
 
-In this document, an *identifier* is an identifier as specified in the C# language specification, without the `@` prefix that C# uses to allow a keyword as an identifier. The prefix is removed before an identifier is stored in the data model, so no string specified in this section contains it. As a consequence, a C# keyword such as `class` is a valid identifier here.
+In this document, an *identifier* is the name of a C# identifier as it appears in assembly metadata, without the `@` prefix that C# uses to allow a keyword as an identifier. The prefix is removed before an identifier is stored in the data model, so no string specified in this section contains it. As a consequence, a C# keyword such as `class` is a valid identifier here.
 
-This applies to every identifier in this section, including those that make up a namespace qualified name.
-
-The `IsValidIdentifier` method described in the [extensions specification][data-model-extensions-spec] implement this rule.
+The exact rules for a valid identifier are defined in the [extensions specification][data-model-extensions-spec], and implemented by the `IsValidIdentifier` method described there.
 
 ### Namespace Qualified Name
 
@@ -180,16 +178,18 @@ qualified_identifier
     ;
 ```
 
+Each `identifier` is a valid identifier as specified in the [Identifiers](#identifiers) section.
+
 It does not contain any alias, extern, static or global prefix. It has the same format as the name that follows the `namespace` keyword in a C# namespace declaration.
 
 ### Type Name
 
-A type name is a string that represents the name of a type. It is a valid identifier as specified in the C# language specification, followed, for a generic type, by a backtick and the number of type parameters.
+A type name is a string that represents the name of a type. It is a valid identifier as specified in the [Identifiers](#identifiers) section, followed, for a generic type, by a backtick and the number of type parameters.
 
 ### Method Signature
 
 A method signature is a string that represents the name of a method, its parameters and their types. It consists of the following parts, in order:
-+ A method identifier part, which is a valid identifier as specified in the C# language specification or, if the method is a constructor, the literal `#ctor`.
++ A method identifier part, which is a valid identifier as specified in the [Identifiers](#identifiers) section or, if the method is a constructor, the literal `#ctor`.
 + If the method is generic, two backticks followed by the number of type parameters it takes.
 + If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameter types, followed by a right parenthesis.
 
@@ -199,7 +199,7 @@ Each parameter type is either:
 + Some other type (including built-in types), specified as follows:
   * The qualified name of the namespace in which the type is defined.
   * A dot.
-  * The type identifier, a valid identifier as specified in the C# language specification.
+  * The type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section.
   * If the type is generic, a left curly bracket followed by a comma-separated list of its type arguments (each written according to the rules of this section), followed by a right curly bracket.
 
 ### Declaring Type Signature
@@ -207,6 +207,6 @@ Each parameter type is either:
 A declaring type signature is a string that represents the name of a declaring type. It consists of the following parts, in order:
 + The qualified name of the namespace in which the declaring type is defined. This is identical to the `Namespace` member of a `FullTypeName` object.
 + A dot.
-+ The declaring type identifier, a valid identifier as specified in the C# language specification. If the declaring type is generic, a backtick followed by the number of type parameters it takes. This is identical to the `TypeName` member of a `FullTypeName` object.
++ The declaring type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section. If the declaring type is generic, a backtick followed by the number of type parameters it takes. This is identical to the `TypeName` member of a `FullTypeName` object.
 
 [data-model-extensions-spec]: https://github.com/C-Sharp-V/DataModelExtensions/blob/master/Doc/DataModelExtensions-Specification.md
