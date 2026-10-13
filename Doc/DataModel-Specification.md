@@ -168,6 +168,10 @@ When a number of type parameters, or the index of a type parameter, is specified
 + A count is written with digits `0` to `9` only, without leading zeroes, is greater than zero and fits in a C# `int`.
 + An index follows the same rules, except that zero is allowed, written as the single digit `0`.
 
+An index is less than the number of type parameters of the declaring type when it follows one backtick, or of the method when it follows two backticks.
+
+Note: the number of type parameters of the declaring type is not part of a method signature, so a method signature that contains an index after a single backtick cannot be fully validated in isolation.
+
 ### Identifiers
 
 A string is a valid identifier if it meets all of the following conditions:
@@ -217,7 +221,7 @@ A type name is a string that represents the name of a type. It is a valid identi
 
 A method signature is a string that represents the name of a method, its parameters and their types. It consists of the following parts, in order:
 + A method identifier part, which is a valid identifier as specified in the [Identifiers](#identifiers) section or, if the method is a constructor, the literal `#ctor`.
-+ If the method is generic, two backticks followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
++ If the method is generic, two backticks followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. A constructor is never generic.
 + If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameter types, followed by a right parenthesis.
 
 Each parameter type is either:
