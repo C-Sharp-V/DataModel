@@ -162,42 +162,69 @@ Note: `Hash`, `Name` and `Version` are used when trying to find two closely rela
 
 Unless specified otherwise, there is no whitespace in the strings whose formats are specified in this section.
 
+### Type Parameter Counts and Indexes
+
+When a number of type parameters, or the index of a type parameter, is specified to follow a backtick (or two backticks), the following rules apply:
++ A count is written with digits `0` to `9` only, without leading zeroes, is greater than zero and fits in a C# `int`.
++ An index follows the same rules, except that zero is allowed, written as the single digit `0`.
+
 ### Identifiers
 
-In this document, an *identifier* is the name of a C# identifier as it appears in assembly metadata, without the `@` prefix that C# uses to allow a keyword as an identifier. The prefix is removed before an identifier is stored in the data model, so no string specified in this section contains it. As a consequence, a C# keyword such as `class` is a valid identifier here.
+A string is a valid identifier if it meets all of the following conditions:
++ It contains at least one character.
++ Its first character is a start character.
++ All its other characters are part characters.
 
-The exact rules for a valid identifier are defined in the [extensions specification][data-model-extensions-spec], and implemented by the `IsValidIdentifier` method described there.
+Characters are the UTF-16 code units of the string, each of them tested separately. The Unicode category of a character is the value returned by `char.GetUnicodeCategory` of the .NET 10 runtime for that character.
+
+No normalization is applied to the string.
+
+A start character is the underscore (`_`), or a character in one of these Unicode categories:
++ `UppercaseLetter`
++ `LowercaseLetter`
++ `TitlecaseLetter`
++ `ModifierLetter`
++ `OtherLetter`
++ `LetterNumber`
+
+A part character is a start character, or a character in one of these Unicode categories:
++ `DecimalDigitNumber`
++ `ConnectorPunctuation`
++ `NonSpacingMark`
++ `SpacingCombiningMark`
++ `Format`
+
+Note: these rules apply to names as they appear in assembly metadata and in documentation files, not as they are written in C# source code. They are the same as the rules of the `SyntaxFacts.IsValidIdentifier` method of the C# compiler. As a result:
++ A C# keyword such as `class` is a valid identifier.
++ A name that starts with `@` is not a valid identifier. In source code, `@` is only a prefix that allows a keyword to be used as a name, and is not part of the name.
++ A Unicode escape sequence such as `\u0041` is not a valid identifier, because the backslash is not a part character.
++ A name that contains a character outside the Basic Multilingual Plane is not a valid identifier, because that character is made of two surrogate code units and neither is a start or part character.
++ The constructor name `#ctor` is not a valid identifier. Formats that accept it, such as the method signature, say so explicitly.
 
 ### Namespace Qualified Name
 
-A namespace qualified name is a string that represents the full name of a namespace, as specified in the C# language specification by this ANTLR grammar excerpt:
+A namespace qualified name is a string that represents the full name of a namespace. It consists of one or more valid identifiers, as specified in the [Identifiers](#identifiers) section, separated by dots.
 
-```
-qualified_identifier
-    : identifier ('.' identifier)*
-    ;
-```
+Example: `System.Collections.Generic`.
 
-Each `identifier` is a valid identifier as specified in the [Identifiers](#identifiers) section.
-
-It does not contain any alias, extern, static or global prefix. It has the same format as the name that follows the `namespace` keyword in a C# namespace declaration.
+Note: as a result, a namespace qualified name is never the empty string, does not start or end with a dot, and does not contain two consecutive dots. It does not contain an alias qualifier such as `global::`, since the colon is not a part character.
 
 ### Type Name
 
-A type name is a string that represents the name of a type. It is a valid identifier as specified in the [Identifiers](#identifiers) section, followed, for a generic type, by a backtick and the number of type parameters.
+A type name is a string that represents the name of a type. It is a valid identifier as specified in the [Identifiers](#identifiers) section, followed, for a generic type, by a backtick and the number of type parameters, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
 
 ### Method Signature
 
 A method signature is a string that represents the name of a method, its parameters and their types. It consists of the following parts, in order:
 + A method identifier part, which is a valid identifier as specified in the [Identifiers](#identifiers) section or, if the method is a constructor, the literal `#ctor`.
-+ If the method is generic, two backticks followed by the number of type parameters it takes.
++ If the method is generic, two backticks followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
 + If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameter types, followed by a right parenthesis.
 
 Each parameter type is either:
-+ One of the type parameters of the declaring type. In that case, the parameter type is written as one backtick followed by the zero-based index of the type parameter.
-+ One of the type parameters of the method. In that case, the parameter type is written as two backticks followed by the zero-based index of the type parameter.
++ One of the type parameters of the declaring type. In that case, the parameter type is written as one backtick followed by the zero-based index of the type parameter, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
++ One of the type parameters of the method. In that case, the parameter type is written as two backticks followed by the zero-based index of the type parameter, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
 + Some other type (including built-in types), specified as follows:
-  * The qualified name of the namespace in which the type is defined.
+  * The qualified name of the namespace in which the type is defined, as specified in the [Namespace Qualified Name](#namespace-qualified-name) section.
   * A dot.
   * The type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section.
   * If the type is generic, a left curly bracket followed by a comma-separated list of its type arguments (each written according to the rules of this section), followed by a right curly bracket.
@@ -205,8 +232,8 @@ Each parameter type is either:
 ### Declaring Type Signature
 
 A declaring type signature is a string that represents the name of a declaring type. It consists of the following parts, in order:
-+ The qualified name of the namespace in which the declaring type is defined. This is identical to the `Namespace` member of a `FullTypeName` object.
++ The qualified name of the namespace in which the declaring type is defined, as specified in the [Namespace Qualified Name](#namespace-qualified-name) section. This is identical to the `Namespace` member of a `FullTypeName` object.
 + A dot.
-+ The declaring type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section. If the declaring type is generic, a backtick followed by the number of type parameters it takes. This is identical to the `TypeName` member of a `FullTypeName` object.
++ The declaring type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section. If the declaring type is generic, a backtick followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. This is identical to the `TypeName` member of a `FullTypeName` object.
 
 [data-model-extensions-spec]: https://github.com/C-Sharp-V/DataModelExtensions/blob/master/Doc/DataModelExtensions-Specification.md
