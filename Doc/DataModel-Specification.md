@@ -68,8 +68,8 @@ It is up to assemblies using the data model to store the version they used along
 
 Class name: `FullTypeName`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Namespace` | `String` | The namespace qualified name. See the [Namespace Qualified Name](#namespace-qualified-name) section. |
 | `TypeName` | `String` | The type name. See the [Type Name](#type-name) section. |
 
@@ -77,8 +77,8 @@ Class name: `FullTypeName`.
 
 Class name: `FullMethodName`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Namespace` | `String` | The namespace qualified name. See the [Namespace Qualified Name](#namespace-qualified-name) section. |
 | `TypeName` | `String` | The type name. See the [Type Name](#type-name) section. |
 | `Signature` | `String` | The method signature, including its name and parameter types. See the [Method Signature](#method-signature) section. |
@@ -87,8 +87,8 @@ Class name: `FullMethodName`.
 
 Class name: `Precondition`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Condition` | `String` | The string representation of the C# boolean expression that must be true for a call to the method to be valid. |
 | `Exception` | `FullTypeName`  | The full type name of the exception the method throws if the condition is not met. |
 | `Description` | `String`  | A user-friendly description of the precondition in plain text. It can be the empty string. |
@@ -99,8 +99,8 @@ Note: `Condition` is validated by a C# compiler; that validation is outside the 
 
 Class name: `Postcondition`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Condition` | `String` | The string representation of the C# boolean expression that is true when the method returns. |
 | `Description` | `String`  | A user-friendly description of the postcondition in plain text. It can be the empty string. |
 
@@ -110,13 +110,13 @@ Note: `Condition` is validated by a C# compiler; that validation, or how the exp
 
 Class name: `MethodContract`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Signature` | `String` | The method signature, including its name and parameter types. See the [Method Signature](#method-signature) section. |
 | `InheritDoc` | `FullMethodName` | **This member can be null**. The full name of the method whose documentation is inherited. If `null`, nothing is inherited. |
 | `Preconditions` | Collection of `Precondition` items | The list of the method's preconditions. It can be empty. |
 | `Postconditions` | Collection of `Postcondition` items | The list of the method's postconditions. It can be empty. |
-| `Exceptions` | Collection of `FullTypeName` items | The list of exceptions the method can throw that are not already listed in `Preconditions`. It can be empty, and it is not necessarily exhaustive. |
+| `Exceptions` | Collection of `FullTypeName` items | The list of exceptions the method can throw, other than through its preconditions. It can contain exceptions that are also listed in `Preconditions`. It can be empty, and it is not necessarily exhaustive. |
 | `NoThrow` | `Boolean` | `true` if the method is known not to throw exceptions other than those associated with preconditions; otherwise `false`. |
 
 Note: If `NoThrow` is `true` and `Exceptions` is not empty, the `MethodContract` object is invalid, but the data model does not check this. If `NoThrow` is `false`, the list of exceptions in the `Exceptions` member may be incomplete (the method could throw other exceptions). If `InheritDoc` is not `null`, `NoThrow` is `false` (see below) and has no meaning of its own; the value is inherited.
@@ -131,8 +131,8 @@ Note: How `InheritDoc` is resolved, and what happens in special cases such as an
 
 Class name: `TypeContract`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Signature` | `String` | The declaring type signature, including its namespace and name. See the [Declaring Type Signature](#declaring-type-signature) section. |
 | `Methods` | Collection of `MethodContract` items | The list of methods in the declaring type. It can be empty (some types do not have methods). |
 
@@ -140,8 +140,8 @@ Class name: `TypeContract`.
 
 Class name: `NamespaceContract`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Namespace` | `String` | The namespace qualified name. See the [Namespace Qualified Name](#namespace-qualified-name) section. |
 | `Types` | Collection of `TypeContract` items | The list of declaring types in the namespace. It can be empty (some namespaces may contain only enums, for instance). |
 
@@ -149,8 +149,8 @@ Class name: `NamespaceContract`.
 
 Class name: `AssemblyContract`.
 
-| Member Name   | Type | Comment |
-| -------- | ------- | ------- |
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
 | `Hash` | `String` | The hash of the documentation file from which this object was created. It can be the empty string. |
 | `Name` | `String` | The assembly name. Used as a fallback when the hash comparison fails. It can be the empty string. |
 | `Version` | `String` | The assembly version. Used as a fallback when the hash comparison fails. It can be the empty string. |
