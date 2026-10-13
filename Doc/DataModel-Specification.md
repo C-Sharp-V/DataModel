@@ -168,7 +168,7 @@ In this document, an *identifier* is an identifier as specified in the C# langua
 
 This applies to every identifier in this section, including those that make up a namespace qualified name.
 
-The `IsValidIdentifier` methods described in the [extensions specification][data-model-extensions-spec] implement this rule.
+The `IsValidIdentifier` method described in the [extensions specification][data-model-extensions-spec] implement this rule.
 
 ### Namespace Qualified Name
 
