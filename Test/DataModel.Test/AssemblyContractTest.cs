@@ -258,4 +258,26 @@ internal class AssemblyContractTest
 
         Assert.That(Copy, Is.EqualTo(Instance));
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        AssemblyContract Instance = AssemblyContract.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Hash, Is.Empty);
+        Assert.That(Instance.Name, Is.Empty);
+        Assert.That(Instance.Version, Is.Empty);
+        Assert.That(Instance.Namespaces.IsDefault, Is.False);
+        Assert.That(Instance.Namespaces, Is.Empty);
+        Assert.That(AssemblyContract.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        AssemblyContract Instance = Sample.Deserialize<AssemblyContract>("{}");
+
+        Assert.That(AssemblyContract.Empty, Is.EqualTo(Instance));
+    }
 }

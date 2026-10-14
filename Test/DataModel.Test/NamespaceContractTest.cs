@@ -195,4 +195,24 @@ internal class NamespaceContractTest
 
         Assert.That(() => Sample.Deserialize<NamespaceContract>(Json), Throws.TypeOf<JsonException>());
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        NamespaceContract Instance = NamespaceContract.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.Types.IsDefault, Is.False);
+        Assert.That(Instance.Types, Is.Empty);
+        Assert.That(NamespaceContract.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        NamespaceContract Instance = Sample.Deserialize<NamespaceContract>("{}");
+
+        Assert.That(NamespaceContract.Empty, Is.EqualTo(Instance));
+    }
 }

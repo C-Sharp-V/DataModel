@@ -120,4 +120,23 @@ internal class PostconditionTest
         Assert.That(Instance.Condition, Is.Empty);
         Assert.That(Instance.Description, Is.Empty);
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        Postcondition Instance = Postcondition.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Condition, Is.Empty);
+        Assert.That(Instance.Description, Is.Empty);
+        Assert.That(Postcondition.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        Postcondition Instance = Sample.Deserialize<Postcondition>("{}");
+
+        Assert.That(Postcondition.Empty, Is.EqualTo(Instance));
+    }
 }

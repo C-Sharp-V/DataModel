@@ -13,6 +13,13 @@ using System.Linq;
 [DebuggerDisplay("{Signature,nq}")]
 public record TypeContract(string Signature, ImmutableArray<MethodContract> Methods)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static TypeContract Empty { get; } = new(string.Empty, []);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the declaring type signature, including its namespace and name.

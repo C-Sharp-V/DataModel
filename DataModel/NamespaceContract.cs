@@ -13,6 +13,13 @@ using System.Linq;
 [DebuggerDisplay("{Namespace,nq}")]
 public record NamespaceContract(string Namespace, ImmutableArray<TypeContract> Types)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static NamespaceContract Empty { get; } = new(string.Empty, []);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the namespace qualified name.

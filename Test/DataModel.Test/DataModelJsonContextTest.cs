@@ -1,0 +1,149 @@
+namespace CSharpV.Models.Test;
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+using NUnit.Framework;
+
+[TestFixture]
+internal class DataModelJsonContextTest
+{
+    [Test]
+    public void TestCoversAllClasses()
+    {
+        List<Type> ClassList = [.. typeof(DataModelJsonContext).Assembly.GetExportedTypes().Where(p => !p.IsAssignableTo(typeof(JsonSerializerContext)))];
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(ClassList, Is.Not.Empty);
+
+        foreach (Type Item in ClassList)
+            Assert.That(DataModelJsonContext.Default.GetTypeInfo(Item), Is.Not.Null, Item.Name);
+    }
+
+    [Test]
+    public void TestRoundTrip()
+    {
+        MethodContract InheritingMethod = CreateInheritingMethodContract();
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(RoundTrip(Sample.CreateFullTypeName(), DataModelJsonContext.Default.FullTypeName), Is.EqualTo(Sample.CreateFullTypeName()));
+        Assert.That(RoundTrip(Sample.CreateFullMethodName(), DataModelJsonContext.Default.FullMethodName), Is.EqualTo(Sample.CreateFullMethodName()));
+        Assert.That(RoundTrip(Sample.CreatePrecondition(), DataModelJsonContext.Default.Precondition), Is.EqualTo(Sample.CreatePrecondition()));
+        Assert.That(RoundTrip(Sample.CreatePostcondition(), DataModelJsonContext.Default.Postcondition), Is.EqualTo(Sample.CreatePostcondition()));
+        Assert.That(RoundTrip(Sample.CreateMethodContract(), DataModelJsonContext.Default.MethodContract), Is.EqualTo(Sample.CreateMethodContract()));
+        Assert.That(RoundTrip(InheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(InheritingMethod));
+        Assert.That(RoundTrip(Sample.CreateTypeContract(), DataModelJsonContext.Default.TypeContract), Is.EqualTo(Sample.CreateTypeContract()));
+        Assert.That(RoundTrip(Sample.CreateNamespaceContract(), DataModelJsonContext.Default.NamespaceContract), Is.EqualTo(Sample.CreateNamespaceContract()));
+        Assert.That(RoundTrip(Sample.CreateAssemblyContract(), DataModelJsonContext.Default.AssemblyContract), Is.EqualTo(Sample.CreateAssemblyContract()));
+    }
+
+    [Test]
+    public void TestRoundTripEmpty()
+    {
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(RoundTrip(FullTypeName.Empty, DataModelJsonContext.Default.FullTypeName), Is.EqualTo(FullTypeName.Empty));
+        Assert.That(RoundTrip(FullMethodName.Empty, DataModelJsonContext.Default.FullMethodName), Is.EqualTo(FullMethodName.Empty));
+        Assert.That(RoundTrip(Precondition.Empty, DataModelJsonContext.Default.Precondition), Is.EqualTo(Precondition.Empty));
+        Assert.That(RoundTrip(Postcondition.Empty, DataModelJsonContext.Default.Postcondition), Is.EqualTo(Postcondition.Empty));
+        Assert.That(RoundTrip(MethodContract.Empty, DataModelJsonContext.Default.MethodContract), Is.EqualTo(MethodContract.Empty));
+        Assert.That(RoundTrip(TypeContract.Empty, DataModelJsonContext.Default.TypeContract), Is.EqualTo(TypeContract.Empty));
+        Assert.That(RoundTrip(NamespaceContract.Empty, DataModelJsonContext.Default.NamespaceContract), Is.EqualTo(NamespaceContract.Empty));
+        Assert.That(RoundTrip(AssemblyContract.Empty, DataModelJsonContext.Default.AssemblyContract), Is.EqualTo(AssemblyContract.Empty));
+    }
+
+    [Test]
+    public void TestSerializeEmptyFormat()
+    {
+        string Json = JsonSerializer.Serialize(AssemblyContract.Empty, DataModelJsonContext.Default.AssemblyContract);
+        using JsonDocument Document = JsonDocument.Parse(Json);
+        List<string> PropertyNameList = [.. Document.RootElement.EnumerateObject().Select(p => p.Name)];
+
+        Assert.That(PropertyNameList, Is.EquivalentTo([nameof(AssemblyContract.Hash),
+                                                       nameof(AssemblyContract.Name),
+                                                       nameof(AssemblyContract.Version),
+                                                       nameof(AssemblyContract.Namespaces)]));
+    }
+
+    [Test]
+    public void TestSameOutputAsReflection()
+    {
+        AssemblyContract Assembly = Sample.CreateAssemblyContract();
+        MethodContract InheritingMethod = CreateInheritingMethodContract();
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(JsonSerializer.Serialize(Assembly, DataModelJsonContext.Default.AssemblyContract), Is.EqualTo(JsonSerializer.Serialize(Assembly)));
+        Assert.That(JsonSerializer.Serialize(InheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(JsonSerializer.Serialize(InheritingMethod)));
+    }
+
+    [Test]
+    public void TestSerializeFormat()
+    {
+        MethodContract Instance = Sample.CreateMethodContract();
+        string Json = JsonSerializer.Serialize(Instance, DataModelJsonContext.Default.MethodContract);
+        using JsonDocument Document = JsonDocument.Parse(Json);
+        JsonElement Root = Document.RootElement;
+        List<string> PropertyNameList = [.. Root.EnumerateObject().Select(p => p.Name)];
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(PropertyNameList, Is.EquivalentTo([nameof(MethodContract.Signature),
+                                                       nameof(MethodContract.InheritDoc),
+                                                       nameof(MethodContract.Preconditions),
+                                                       nameof(MethodContract.Postconditions),
+                                                       nameof(MethodContract.Exceptions),
+                                                       nameof(MethodContract.NoThrow)]));
+        Assert.That(Root.GetProperty(nameof(MethodContract.Signature)).GetString(), Is.EqualTo(Instance.Signature));
+        Assert.That(Root.GetProperty(nameof(MethodContract.Preconditions)).ValueKind, Is.EqualTo(JsonValueKind.Array));
+        Assert.That(Root.GetProperty(nameof(MethodContract.Postconditions)).ValueKind, Is.EqualTo(JsonValueKind.Array));
+        Assert.That(Root.GetProperty(nameof(MethodContract.Exceptions)).ValueKind, Is.EqualTo(JsonValueKind.Array));
+    }
+
+    [Test]
+    public void TestDeserializeNull()
+    {
+        const string Null = "null";
+        const string MethodJson = $$"""{"Signature":{{Null}},"InheritDoc":{{Null}}}""";
+        const string PreconditionJson = $$"""{"Condition":{{Null}},"Exception":{{Null}},"Description":{{Null}}}""";
+
+        MethodContract Method = Sample.DeserializeWithContext(MethodJson, DataModelJsonContext.Default.MethodContract);
+        Precondition Precondition = Sample.DeserializeWithContext(PreconditionJson, DataModelJsonContext.Default.Precondition);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Method.Signature, Is.Empty);
+        Assert.That(Method.InheritDoc, Is.Null);
+        Assert.That(Method.Preconditions.IsDefault, Is.False);
+        Assert.That(Method.Preconditions, Is.Empty);
+        Assert.That(Precondition.Condition, Is.Empty);
+        Assert.That(Precondition.Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
+        Assert.That(Precondition.Description, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeNullCollection()
+    {
+        const string Null = "null";
+        const string NullNamespaces = $$"""{"Namespaces":{{Null}}}""";
+        const string NullTypes = $$"""{"Types":{{Null}}}""";
+        const string NullMethods = $$"""{"Methods":{{Null}}}""";
+        const string NullPreconditions = $$"""{"Preconditions":{{Null}}}""";
+        const string NullPostconditions = $$"""{"Postconditions":{{Null}}}""";
+        const string NullExceptions = $$"""{"Exceptions":{{Null}}}""";
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(() => Sample.DeserializeWithContext(NullNamespaces, DataModelJsonContext.Default.AssemblyContract), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.DeserializeWithContext(NullTypes, DataModelJsonContext.Default.NamespaceContract), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.DeserializeWithContext(NullMethods, DataModelJsonContext.Default.TypeContract), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.DeserializeWithContext(NullPreconditions, DataModelJsonContext.Default.MethodContract), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.DeserializeWithContext(NullPostconditions, DataModelJsonContext.Default.MethodContract), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.DeserializeWithContext(NullExceptions, DataModelJsonContext.Default.MethodContract), Throws.TypeOf<JsonException>());
+    }
+
+    private static MethodContract CreateInheritingMethodContract()
+        => new(Sample.MethodSignature, Sample.CreateFullMethodName(), [], [], [], NoThrow: false);
+
+    private static T RoundTrip<T>(T value, JsonTypeInfo<T> typeInfo)
+        where T : class
+        => Sample.DeserializeWithContext(JsonSerializer.Serialize(value, typeInfo), typeInfo);
+}

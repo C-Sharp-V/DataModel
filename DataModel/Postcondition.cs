@@ -10,6 +10,13 @@ using System.Diagnostics;
 [DebuggerDisplay("{Condition,nq}")]
 public record Postcondition(string Condition, string Description)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static Postcondition Empty { get; } = new(string.Empty, string.Empty);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the C# boolean expression that is true when the method returns.

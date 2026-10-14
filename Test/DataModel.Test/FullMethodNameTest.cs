@@ -134,4 +134,24 @@ internal class FullMethodNameTest
         Assert.That(Instance.TypeName, Is.Empty);
         Assert.That(Instance.Signature, Is.Empty);
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        FullMethodName Instance = FullMethodName.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.TypeName, Is.Empty);
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(FullMethodName.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        FullMethodName Instance = Sample.Deserialize<FullMethodName>("{}");
+
+        Assert.That(FullMethodName.Empty, Is.EqualTo(Instance));
+    }
 }

@@ -195,4 +195,24 @@ internal class TypeContractTest
 
         Assert.That(() => Sample.Deserialize<TypeContract>(Json), Throws.TypeOf<JsonException>());
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        TypeContract Instance = TypeContract.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(Instance.Methods.IsDefault, Is.False);
+        Assert.That(Instance.Methods, Is.Empty);
+        Assert.That(TypeContract.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        TypeContract Instance = Sample.Deserialize<TypeContract>("{}");
+
+        Assert.That(TypeContract.Empty, Is.EqualTo(Instance));
+    }
 }

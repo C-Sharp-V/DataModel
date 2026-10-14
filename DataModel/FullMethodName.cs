@@ -11,6 +11,13 @@ using System.Diagnostics;
 [DebuggerDisplay("{Namespace,nq}.{TypeName,nq}.{Signature,nq}")]
 public record FullMethodName(string Namespace, string TypeName, string Signature)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static FullMethodName Empty { get; } = new(string.Empty, string.Empty, string.Empty);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the namespace qualified name.

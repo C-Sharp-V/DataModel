@@ -10,6 +10,13 @@ using System.Diagnostics;
 [DebuggerDisplay("{Namespace,nq}.{TypeName,nq}")]
 public record FullTypeName(string Namespace, string TypeName)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static FullTypeName Empty { get; } = new(string.Empty, string.Empty);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the namespace qualified name.

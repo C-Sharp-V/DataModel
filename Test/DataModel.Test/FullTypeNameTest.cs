@@ -124,4 +124,23 @@ internal class FullTypeNameTest
         Assert.That(Instance.Namespace, Is.Empty);
         Assert.That(Instance.TypeName, Is.Empty);
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        FullTypeName Instance = FullTypeName.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.Empty);
+        Assert.That(Instance.TypeName, Is.Empty);
+        Assert.That(FullTypeName.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        FullTypeName Instance = Sample.Deserialize<FullTypeName>("{}");
+
+        Assert.That(FullTypeName.Empty, Is.EqualTo(Instance));
+    }
 }

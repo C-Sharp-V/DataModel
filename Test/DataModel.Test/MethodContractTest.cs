@@ -363,4 +363,30 @@ internal class MethodContractTest
         Assert.That(() => Sample.Deserialize<MethodContract>(NullPostconditions), Throws.TypeOf<JsonException>());
         Assert.That(() => Sample.Deserialize<MethodContract>(NullExceptions), Throws.TypeOf<JsonException>());
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        MethodContract Instance = MethodContract.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Signature, Is.Empty);
+        Assert.That(Instance.InheritDoc, Is.Null);
+        Assert.That(Instance.Preconditions.IsDefault, Is.False);
+        Assert.That(Instance.Preconditions, Is.Empty);
+        Assert.That(Instance.Postconditions.IsDefault, Is.False);
+        Assert.That(Instance.Postconditions, Is.Empty);
+        Assert.That(Instance.Exceptions.IsDefault, Is.False);
+        Assert.That(Instance.Exceptions, Is.Empty);
+        Assert.That(Instance.NoThrow, Is.False);
+        Assert.That(MethodContract.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        MethodContract Instance = Sample.Deserialize<MethodContract>("{}");
+
+        Assert.That(MethodContract.Empty, Is.EqualTo(Instance));
+    }
 }

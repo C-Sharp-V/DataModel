@@ -31,7 +31,7 @@ The assembly provides a public source-generated `JsonSerializerContext`, named `
 
 Serializing an instance of a class of the data model, with or without this context, produces JSON in the format described below, and deserializing that JSON produces an instance equal to the original one.
 
-In the JSON file, an object represents an instance of a class and has one property per member of that class, with the name of the member. A collection is represented by a JSON array.
+In the JSON file, an object represents an instance of a class and has one property per member of that class, with the name of the member. Static members, such as the `Empty` instances described below, are not represented. A collection is represented by a JSON array.
 
 The code that implements the data model must allow this deserialization. In particular, when the property for a member is missing from the JSON file, deserialization succeeds and the member is initialized according to its type:
 + A `String` member is initialized with the empty string.
@@ -45,6 +45,21 @@ A property that is present with the value `null` is handled as if it were missin
 As a result, an instance obtained from deserialization offers the same guarantees as an instance created in code: a member of a non-nullable reference type is never `null`, and a collection of type `ImmutableArray<T>` is never the `default` value for that type.
 
 An instance obtained from deserialization can be invalid because of its content: a string that is empty or does not follow the expected format, strings that are not consistent with each other, or a combination of members described as invalid in this document. These are the same cases as for an instance created with a constructor, and they are handled the same way: the data model does not check them.
+
+### Empty Instances
+
+Every class of the data model has a public static read-only property named `Empty`, of the type of that class, that always returns the same instance. Code can use it instead of `null` when it needs an instance of the class but has no data for it.
+
+The members of an `Empty` instance are initialized according to the rules used for a property missing from a JSON file, described in the previous section:
++ A `String` member is the empty string.
++ A collection member is an empty collection.
++ A `Boolean` member is `false`.
++ A member that can be null is `null`.
++ A member whose type is a class of the data model, and that cannot be null, is equal to the `Empty` instance of that class.
+
+As a result, an `Empty` instance is equal to the instance obtained by deserializing an empty JSON object into the same class.
+
+Because empty strings are invalid in most members, `Empty` instances are invalid, with the exception of `AssemblyContract.Empty`, whose members can all be empty. The data model does not check this, in the same way as for any other instance.
 
 ## Limitations
 
@@ -62,9 +77,11 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 1.0 of the data model. Future versions must update the version number as follows:
-+ If classes are added, only the minor version number is incremented.
-+ If existing classes are modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Changes to string formats count as a modification of a class.
+This is the specification of version 1.1 of the data model. Future versions must update the version number as follows:
++ If classes are added, or static members are added to existing classes, only the minor version number is incremented. Static members are not part of the JSON format, so this does not change how data is exchanged.
++ If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Changes to string formats count as a modification of a class.
+
+Version 1.1 adds the `Empty` static instances described in the [Empty Instances](#empty-instances) section.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 

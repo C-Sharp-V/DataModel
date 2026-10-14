@@ -11,6 +11,13 @@ using System.Diagnostics;
 [DebuggerDisplay("{Condition,nq}")]
 public record Precondition(string Condition, FullTypeName Exception, string Description)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static Precondition Empty { get; } = new(string.Empty, FullTypeName.Empty, string.Empty);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the C# boolean expression that must be true for a call to the method to be valid.
@@ -20,7 +27,7 @@ public record Precondition(string Condition, FullTypeName Exception, string Desc
     /// <summary>
     /// Gets the full type name of the exception the method throws if the condition is not met.
     /// </summary>
-    public FullTypeName Exception { get; init; } = Exception ?? new(string.Empty, string.Empty);
+    public FullTypeName Exception { get; init; } = Exception ?? FullTypeName.Empty;
 
     /// <summary>
     /// Gets a user-friendly description of the precondition in plain text.

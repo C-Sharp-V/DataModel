@@ -15,6 +15,13 @@ using System.Linq;
 [DebuggerDisplay("{Name,nq} {Version,nq}")]
 public record AssemblyContract(string Hash, string Name, string Version, ImmutableArray<NamespaceContract> Namespaces)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static AssemblyContract Empty { get; } = new(string.Empty, string.Empty, string.Empty, []);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the hash of the documentation file from which this object was created.

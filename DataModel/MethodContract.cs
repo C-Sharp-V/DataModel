@@ -22,6 +22,13 @@ public record MethodContract(string Signature,
                              ImmutableArray<FullTypeName> Exceptions,
                              bool NoThrow)
 {
+    #region Init
+    /// <summary>
+    /// Gets the empty instance, with all members set to their default value.
+    /// </summary>
+    public static MethodContract Empty { get; } = new(string.Empty, InheritDoc: null, [], [], [], NoThrow: false);
+    #endregion
+
     #region Properties
     /// <summary>
     /// Gets the method signature, including its name and parameter types.

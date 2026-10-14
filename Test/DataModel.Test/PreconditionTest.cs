@@ -131,4 +131,24 @@ internal class PreconditionTest
         Assert.That(Instance.Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
         Assert.That(Instance.Description, Is.Empty);
     }
+
+    [Test]
+    public void TestEmpty()
+    {
+        Precondition Instance = Precondition.Empty;
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Condition, Is.Empty);
+        Assert.That(Instance.Exception, Is.EqualTo(FullTypeName.Empty));
+        Assert.That(Instance.Description, Is.Empty);
+        Assert.That(Precondition.Empty, Is.SameAs(Instance));
+    }
+
+    [Test]
+    public void TestEmptyEqualsDeserializedEmptyObject()
+    {
+        Precondition Instance = Sample.Deserialize<Precondition>("{}");
+
+        Assert.That(Precondition.Empty, Is.EqualTo(Instance));
+    }
 }
