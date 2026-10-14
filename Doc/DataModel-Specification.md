@@ -23,9 +23,13 @@ If a member is of type `String` and expected to contain a value in a specific fo
 
 The same applies when different strings are expected to hold the same value (the same namespace, for instance): the data model does not check that they are consistent.
 
-### JSON Deserialization
+### JSON Serialization and Deserialization
 
-An instance of any class of the data model can be obtained by deserializing a file in JSON format with the `System.Text.Json` deserializer. No custom converter is needed. A source-generated `JsonSerializerContext` may be required, for instance when the deserializing code is published with Native AOT.
+An instance of any class of the data model can be obtained by deserializing a file in JSON format with the `System.Text.Json` deserializer. No custom converter is needed.
+
+The assembly provides a public source-generated `JsonSerializerContext`, named `DataModelJsonContext` and placed in the `CSharpV.Models` namespace, that covers every class of the data model. Code that cannot use reflection-based serialization or deserialization, for instance because it is published with Native AOT, can use this context instead of declaring its own. The rules of this section apply in the same way whether serialization and deserialization use reflection or this context.
+
+Serializing an instance of a class of the data model, with or without this context, produces JSON in the format described below, and deserializing that JSON produces an instance equal to the original one.
 
 In the JSON file, an object represents an instance of a class and has one property per member of that class, with the name of the member. A collection is represented by a JSON array.
 

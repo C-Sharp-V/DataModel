@@ -233,7 +233,7 @@ internal class AssemblyContractTest
         const string EmptyObject = "{}";
         const string Json = $$"""{"Namespaces":[{"Types":[{"Methods":[{"Preconditions":[{{EmptyObject}}],"Postconditions":[{{EmptyObject}}],"Exceptions":[{{EmptyObject}}]}]}]}]}""";
 
-        AssemblyContract Instance = Sample.DeserializeWithContext(Json);
+        AssemblyContract Instance = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.AssemblyContract);
         MethodContract Method = Instance.Namespaces[0].Types[0].Methods[0];
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -254,7 +254,7 @@ internal class AssemblyContractTest
     {
         AssemblyContract Instance = Sample.CreateAssemblyContract();
         string Json = JsonSerializer.Serialize(Instance);
-        AssemblyContract Copy = Sample.DeserializeWithContext(Json);
+        AssemblyContract Copy = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.AssemblyContract);
 
         Assert.That(Copy, Is.EqualTo(Instance));
     }

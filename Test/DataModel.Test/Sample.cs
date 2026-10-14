@@ -1,6 +1,7 @@
 namespace CSharpV.Models.Test;
 
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 
 internal static class Sample
 {
@@ -20,8 +21,9 @@ internal static class Sample
         where T : class
         => JsonSerializer.Deserialize<T>(json) ?? throw new JsonException("The JSON text is the null literal.");
 
-    public static AssemblyContract DeserializeWithContext(string json)
-        => JsonSerializer.Deserialize(json, SampleJsonContext.Default.AssemblyContract) ?? throw new JsonException("The JSON text is the null literal.");
+    public static T DeserializeWithContext<T>(string json, JsonTypeInfo<T> typeInfo)
+        where T : class
+        => JsonSerializer.Deserialize(json, typeInfo) ?? throw new JsonException("The JSON text is the null literal.");
 
     public static FullTypeName CreateFullTypeName(string typeName = "ArgumentException")
         => new("System", typeName);
