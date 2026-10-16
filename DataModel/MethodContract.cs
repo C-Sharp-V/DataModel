@@ -9,7 +9,7 @@ using System.Linq;
 /// Represents the contract of a method.
 /// </summary>
 /// <param name="Signature">The method signature, including its name and parameter types.</param>
-/// <param name="InheritDoc">The full name of the method whose documentation is inherited, or <see langword="null"/> if nothing is inherited.</param>
+/// <param name="InheritDoc">The full name of the method whose documentation is inherited, <see cref="FullMethodName.Empty"/> if the documentation is inherited from a method that is not named, or <see langword="null"/> if nothing is inherited.</param>
 /// <param name="Preconditions">The list of the method's preconditions.</param>
 /// <param name="Postconditions">The list of the method's postconditions.</param>
 /// <param name="Exceptions">The list of exceptions the method can throw that are not already listed in <paramref name="Preconditions"/>.</param>

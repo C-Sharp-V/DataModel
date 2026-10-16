@@ -27,6 +27,7 @@ internal class DataModelJsonContextTest
     public void TestRoundTrip()
     {
         MethodContract InheritingMethod = CreateInheritingMethodContract();
+        MethodContract UnnamedInheritingMethod = InheritingMethod with { InheritDoc = FullMethodName.Empty };
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(RoundTrip(Sample.CreateFullTypeName(), DataModelJsonContext.Default.FullTypeName), Is.EqualTo(Sample.CreateFullTypeName()));
@@ -35,6 +36,7 @@ internal class DataModelJsonContextTest
         Assert.That(RoundTrip(Sample.CreatePostcondition(), DataModelJsonContext.Default.Postcondition), Is.EqualTo(Sample.CreatePostcondition()));
         Assert.That(RoundTrip(Sample.CreateMethodContract(), DataModelJsonContext.Default.MethodContract), Is.EqualTo(Sample.CreateMethodContract()));
         Assert.That(RoundTrip(InheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(InheritingMethod));
+        Assert.That(RoundTrip(UnnamedInheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(UnnamedInheritingMethod));
         Assert.That(RoundTrip(Sample.CreateTypeContract(), DataModelJsonContext.Default.TypeContract), Is.EqualTo(Sample.CreateTypeContract()));
         Assert.That(RoundTrip(Sample.CreateNamespaceContract(), DataModelJsonContext.Default.NamespaceContract), Is.EqualTo(Sample.CreateNamespaceContract()));
         Assert.That(RoundTrip(Sample.CreateAssemblyContract(), DataModelJsonContext.Default.AssemblyContract), Is.EqualTo(Sample.CreateAssemblyContract()));
@@ -118,6 +120,17 @@ internal class DataModelJsonContextTest
         Assert.That(Precondition.Condition, Is.Empty);
         Assert.That(Precondition.Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
         Assert.That(Precondition.Description, Is.Empty);
+    }
+
+    [Test]
+    public void TestDeserializeUnnamedInheritDoc()
+    {
+        const string EmptyObject = "{}";
+        const string Json = $$"""{"InheritDoc":{{EmptyObject}}}""";
+
+        MethodContract Method = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.MethodContract);
+
+        Assert.That(Method.InheritDoc, Is.EqualTo(FullMethodName.Empty));
     }
 
     [Test]

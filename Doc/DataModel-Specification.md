@@ -59,7 +59,7 @@ The members of an `Empty` instance are initialized according to the rules used f
 
 As a result, an `Empty` instance is equal to the instance obtained by deserializing an empty JSON object into the same class.
 
-Because empty strings are invalid in most members, `Empty` instances are invalid, with the exception of `AssemblyContract.Empty`, whose members can all be empty. The data model does not check this, in the same way as for any other instance.
+Because empty strings are invalid in most members, `Empty` instances are invalid, with two exceptions: `AssemblyContract.Empty`, whose members can all be empty, and `FullMethodName.Empty` when it is the value of the `InheritDoc` member of a `MethodContract` object (see the [Method Contract Description](#method-contract-description) section). The data model does not check this, in the same way as for any other instance.
 
 ## Limitations
 
@@ -134,7 +134,7 @@ Class name: `MethodContract`.
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
 | `Signature` | `String` | The method signature, including its name and parameter types. See the [Method Signature](#method-signature) section. |
-| `InheritDoc` | `FullMethodName` | **This member can be null**. The full name of the method whose documentation is inherited. If `null`, nothing is inherited. |
+| `InheritDoc` | `FullMethodName` | **This member can be null**. The full name of the method whose documentation is inherited. If `null`, nothing is inherited. If `FullMethodName.Empty`, the documentation is inherited from a method that is not named (see below). |
 | `Preconditions` | Collection of `Precondition` items | The list of the method's preconditions. It can be empty. |
 | `Postconditions` | Collection of `Postcondition` items | The list of the method's postconditions. It can be empty. |
 | `Exceptions` | Collection of `FullTypeName` items | The list of exceptions the method can throw, other than through its preconditions. It can contain exceptions that are also listed in `Preconditions`. It can be empty, and it is not necessarily exhaustive. |
@@ -146,7 +146,9 @@ Note: If `InheritDoc` is not `null` and any of `Preconditions`, `Postconditions`
 
 Note: Because full type names are assumed to be unique across assemblies, the `FullMethodName` object is sufficient to uniquely specify a method.
 
-Note: How `InheritDoc` is resolved, and what happens in special cases such as an inheritance cycle, are outside the scope of this document.
+Note: `InheritDoc` can be `FullMethodName.Empty`, which is equal to a `FullMethodName` object whose `Namespace`, `TypeName` and `Signature` members are all the empty string. This value means that the documentation is inherited, but the method it is inherited from is not named, as with an empty `<inheritdoc/>` element in C# documentation comments. In JSON, it is represented by an object with these three members set to the empty string, or by an empty object. Code that uses the data model must find the inherited method itself, for example in the base class or in an implemented interface. Any other `FullMethodName` object with an empty member is invalid as a value of `InheritDoc`, and the data model does not check this.
+
+Note: How `InheritDoc` is resolved, and what happens in special cases such as an inheritance cycle or a method that is not named, are outside the scope of this document.
 
 ### Type Contract Description
 

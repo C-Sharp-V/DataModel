@@ -43,6 +43,21 @@ internal class MethodContractTest
     }
 
     [Test]
+    public void TestUnnamedInheritDoc()
+    {
+        MethodContract Instance = new("Parse(System.String)", FullMethodName.Empty, [], [], [], NoThrow: false);
+        MethodContract Named = Instance with { InheritDoc = Sample.CreateFullMethodName() };
+        MethodContract NotInherited = Instance with { InheritDoc = null };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.InheritDoc, Is.SameAs(FullMethodName.Empty));
+        Assert.That(Instance, Is.EqualTo(Instance with { InheritDoc = new FullMethodName(string.Empty, string.Empty, string.Empty) }));
+        Assert.That(Instance, Is.Not.EqualTo(Named));
+        Assert.That(Instance, Is.Not.EqualTo(NotInherited));
+        Assert.That(NotInherited, Is.Not.EqualTo(Instance));
+    }
+
+    [Test]
     public void TestNoValidation()
     {
         FullMethodName InheritDoc = Sample.CreateFullMethodName();
@@ -312,6 +327,21 @@ internal class MethodContractTest
         Assert.That(Instance.Postconditions, Has.Length.EqualTo(2));
         Assert.That(Instance.Exceptions, Has.Length.EqualTo(3));
         Assert.That(Instance.NoThrow, Is.True);
+    }
+
+    [Test]
+    public void TestDeserializeUnnamedInheritDoc()
+    {
+        const string EmptyObject = "{}";
+        const string EmptyObjectJson = $$"""{"InheritDoc":{{EmptyObject}}}""";
+        const string EmptyMembersJson = $$$"""{"InheritDoc":{"{{{nameof(FullMethodName.Namespace)}}}":"","{{{nameof(FullMethodName.TypeName)}}}":"","{{{nameof(FullMethodName.Signature)}}}":""}}""";
+
+        MethodContract FromEmptyObject = Sample.Deserialize<MethodContract>(EmptyObjectJson);
+        MethodContract FromEmptyMembers = Sample.Deserialize<MethodContract>(EmptyMembersJson);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(FromEmptyObject.InheritDoc, Is.EqualTo(FullMethodName.Empty));
+        Assert.That(FromEmptyMembers.InheritDoc, Is.EqualTo(FullMethodName.Empty));
     }
 
     [Test]
