@@ -65,7 +65,7 @@ Because empty strings are invalid in most members, `Empty` instances are invalid
 
 This specification does not cover every C# construct. Any construct that this data model cannot represent, such as nested types or types outside a namespace, must be considered unsupported by the entire framework that uses it. How this is handled is outside the scope of this document.
 
-In particular, this data model covers classes, structs, records and interfaces, but only their methods, not their events or properties. It covers ordinary methods and non-static constructors. Operators, finalizers, static constructors and property, indexer and event accessors are not covered. When it comes to parameters in a method, arrays, `ref`/`out`/`in` specifiers, and pointers are unsupported.
+In particular, this data model covers classes, structs, records and interfaces, but only their methods, not their events or properties. It covers ordinary methods and non-static constructors. Operators, finalizers, static constructors and property, indexer and event accessors are not covered. Method parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) section), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
 
 In the rest of this document, a *declaring type* is a class, struct, record or interface.
 
@@ -77,11 +77,13 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 1.1 of the data model. Future versions must update the version number as follows:
-+ If classes are added, or static members are added to existing classes, only the minor version number is incremented. Static members are not part of the JSON format, so this does not change how data is exchanged.
-+ If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Changes to string formats count as a modification of a class.
+This is the specification of version 1.2 of the data model. Future versions must update the version number as follows:
++ If classes are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
++ If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Breaking changes to string formats count as a modification of a class.
 
 Version 1.1 adds the `Empty` static instances described in the [Empty Instances](#empty-instances) section.
+
+Version 1.2 extends the method signature format to support arrays, pointers and parameters passed by reference, as described in the [Method Signature](#method-signature) section. Every method signature that is valid in version 1.1 is still valid, and represents the same method.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 
@@ -245,16 +247,53 @@ A type name is a string that represents the name of a type. It is a valid identi
 A method signature is a string that represents the name of a method, its parameters and their types. It consists of the following parts, in order:
 + A method identifier part, which is a valid identifier as specified in the [Identifiers](#identifiers) section or, if the method is a constructor, the literal `#ctor`.
 + If the method is generic, two backticks followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. A constructor is never generic.
-+ If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameter types, followed by a right parenthesis.
++ If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameters, each written as specified in the [Parameters](#parameters) section, followed by a right parenthesis.
 
-Each parameter type is either:
-+ One of the type parameters of the declaring type. In that case, the parameter type is written as one backtick followed by the zero-based index of the type parameter, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
-+ One of the type parameters of the method. In that case, the parameter type is written as two backticks followed by the zero-based index of the type parameter, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
+Examples:
+
+| C# declaration | Method signature |
+| --- | --- |
+| `void Clear()` | `Clear` |
+| `Foo(string name)` (a constructor) | `#ctor(System.String)` |
+| `void Add<T>(T item, List<T> list)` | ```Add``1(``0,System.Collections.Generic.List{``0})``` |
+| `bool TryParse(string text, out int value)` | `TryParse(System.String,System.Int32@)` |
+| `void Fill(int[] row, in double[,] grid)` | `Fill(System.Int32[],System.Double[0:,0:]@)` |
+| `void Copy(byte* source, int[][,] blocks)` | `Copy(System.Byte*,System.Int32[0:,0:][])` |
+
+#### Parameters
+
+A parameter is written as its type, as specified in the [Parameter Types](#parameter-types) section, followed by an at sign (`@`) if the parameter is passed by reference.
+
+A parameter is passed by reference when it is declared with the `ref`, `ref readonly`, `out` or `in` modifier. The at sign is the same for all of them.
+
+Note: C# does not allow two overloads of a method to differ only by these modifiers, so the method signature still identifies a method. Code that needs to know which modifier a parameter is declared with must get this information from another source.
+
+Note: the at sign can only appear at the end of a parameter, and at most once. It never appears in a type argument or before an array or pointer suffix, because only a parameter, not a type, can be passed by reference.
+
+Note: the `params` modifier is not part of the method signature. A `params` parameter is written according to its type, for example as an array.
+
+#### Parameter Types
+
+A parameter type is written as a base type followed by zero or more suffixes.
+
+The base type is either:
++ One of the type parameters of the declaring type. In that case, the base type is written as one backtick followed by the zero-based index of the type parameter, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
++ One of the type parameters of the method. In that case, the base type is written as two backticks followed by the zero-based index of the type parameter, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
 + Some other type (including built-in types), specified as follows:
   * The qualified name of the namespace in which the type is defined, as specified in the [Namespace Qualified Name](#namespace-qualified-name) section.
   * A dot.
   * The type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section.
-  * If the type is generic, a left curly bracket followed by a comma-separated list of its type arguments (each written according to the rules of this section), followed by a right curly bracket.
+  * If the type is generic, a left curly bracket followed by a comma-separated list of its type arguments, each written as a parameter type according to the rules of this section, followed by a right curly bracket.
+
+Each suffix is either:
++ An asterisk (`*`), for a pointer to the type written before it.
++ An array suffix, for an array whose elements are of the type written before it:
+  * For a single-dimensional array, `[]`.
+  * For a multidimensional array of rank *n*, where *n* is 2 or more, a left square bracket, followed by *n* occurrences of `0:` separated by commas, followed by a right square bracket. For example, `[0:,0:]` for rank 2 and `[0:,0:,0:]` for rank 3.
+
+Each suffix applies to the base type and to all the suffixes before it. As a result, the suffixes of a jagged array are written in the reverse order of C# source code: the C# type `int[][,]`, a single-dimensional array whose elements are two-dimensional arrays, is written `System.Int32[0:,0:][]`. Pointers follow the same rule: the C# type `int*[]`, an array of pointers, is written `System.Int32*[]`.
+
+Note: these rules follow the format of the documentation IDs that the C# compiler writes to documentation files. In particular, `0:` is the lower bound of a dimension, which is always zero for C# arrays. The general documentation ID format also allows other lower bounds and dimension sizes, such as `[1:5]`, but this format does not: each dimension of a multidimensional array is written exactly `0:`, and a single-dimensional array is written exactly `[]`, never `[0:]`.
 
 ### Declaring Type Signature
 
