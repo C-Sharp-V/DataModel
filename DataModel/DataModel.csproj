@@ -10,7 +10,7 @@
         <RootNamespace>CSharpV.Models</RootNamespace>
         <Version>1.1.0</Version>
         <Authors>David Le Bansais</Authors>
-        <Company />
+        <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V DataModel</Title>
         <Description>The data model used in C#V components.</Description>
