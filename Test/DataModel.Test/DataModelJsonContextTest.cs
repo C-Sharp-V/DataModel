@@ -107,7 +107,7 @@ internal class DataModelJsonContextTest
     {
         const string Null = "null";
         const string MethodJson = $$"""{"Signature":{{Null}},"InheritDoc":{{Null}}}""";
-        const string PreconditionJson = $$"""{"Condition":{{Null}},"Exception":{{Null}},"Description":{{Null}}}""";
+        const string PreconditionJson = $$"""{"Condition":{{Null}},"Exception":{{Null}},"Description":{{Null}},"Source":{{Null}}}""";
 
         MethodContract Method = Sample.DeserializeWithContext(MethodJson, DataModelJsonContext.Default.MethodContract);
         Precondition Precondition = Sample.DeserializeWithContext(PreconditionJson, DataModelJsonContext.Default.Precondition);
@@ -120,6 +120,20 @@ internal class DataModelJsonContextTest
         Assert.That(Precondition.Condition, Is.Empty);
         Assert.That(Precondition.Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
         Assert.That(Precondition.Description, Is.Empty);
+        Assert.That(Precondition.Source, Is.EqualTo(ConditionSource.Manual));
+    }
+
+    [Test]
+    public void TestSerializeSource()
+    {
+        string PreconditionJson = JsonSerializer.Serialize(Sample.CreatePrecondition(), DataModelJsonContext.Default.Precondition);
+        string PostconditionJson = JsonSerializer.Serialize(Sample.CreatePostcondition(), DataModelJsonContext.Default.Postcondition);
+        using JsonDocument PreconditionDocument = JsonDocument.Parse(PreconditionJson);
+        using JsonDocument PostconditionDocument = JsonDocument.Parse(PostconditionJson);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(PreconditionDocument.RootElement.GetProperty(nameof(Precondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
+        Assert.That(PostconditionDocument.RootElement.GetProperty(nameof(Postcondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
     }
 
     [Test]

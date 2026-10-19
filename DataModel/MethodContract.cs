@@ -12,7 +12,7 @@ using System.Linq;
 /// <param name="InheritDoc">The full name of the method whose documentation is inherited, <see cref="FullMethodName.Empty"/> if the documentation is inherited from a method that is not named, or <see langword="null"/> if nothing is inherited.</param>
 /// <param name="Preconditions">The list of the method's preconditions.</param>
 /// <param name="Postconditions">The list of the method's postconditions.</param>
-/// <param name="Exceptions">The list of exceptions the method can throw that are not already listed in <paramref name="Preconditions"/>.</param>
+/// <param name="Exceptions">The list of exceptions the method can throw, other than through its preconditions. It can contain exceptions that are also listed in <paramref name="Preconditions"/>.</param>
 /// <param name="NoThrow"><see langword="true"/> if the method is known not to throw exceptions other than those associated with preconditions; otherwise, <see langword="false"/>.</param>
 [DebuggerDisplay("{Signature,nq}")]
 public record MethodContract(string Signature,
@@ -46,7 +46,7 @@ public record MethodContract(string Signature,
     public ImmutableArray<Postcondition> Postconditions { get; init => field = value.IsDefault ? [] : value; } = Postconditions.IsDefault ? [] : Postconditions;
 
     /// <summary>
-    /// Gets the list of exceptions the method can throw that are not already listed in <see cref="Preconditions"/>.
+    /// Gets the list of exceptions the method can throw, other than through its preconditions. It can contain exceptions that are also listed in <see cref="Preconditions"/>.
     /// </summary>
     public ImmutableArray<FullTypeName> Exceptions { get; init => field = value.IsDefault ? [] : value; } = Exceptions.IsDefault ? [] : Exceptions;
     #endregion

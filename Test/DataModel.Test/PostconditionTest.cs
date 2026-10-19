@@ -1,6 +1,7 @@
 namespace CSharpV.Models.Test;
 
 using System;
+using System.Text.Json;
 using NUnit.Framework;
 
 [TestFixture]
@@ -12,21 +13,23 @@ internal class PostconditionTest
         const string Condition = "result >= 0";
         const string Description = "The result is not negative.";
 
-        Postcondition Instance = new(Condition, Description);
+        Postcondition Instance = new(Condition, Description, ConditionSource.Declared);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Condition, Is.EqualTo(Condition));
         Assert.That(Instance.Description, Is.EqualTo(Description));
+        Assert.That(Instance.Source, Is.EqualTo(ConditionSource.Declared));
     }
 
     [Test]
     public void TestNoValidation()
     {
-        Postcondition Instance = new(string.Empty, string.Empty);
+        Postcondition Instance = new(string.Empty, string.Empty, ConditionSource.Inferred);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Condition, Is.Empty);
         Assert.That(Instance.Description, Is.Empty);
+        Assert.That(Instance.Source, Is.EqualTo(ConditionSource.Inferred));
     }
 
     [Test]
@@ -50,13 +53,15 @@ internal class PostconditionTest
     [Test]
     public void TestNotEqual()
     {
-        Postcondition Instance = new("result >= 0", "The result is not negative.");
-        Postcondition OtherCondition = new("result > 0", "The result is not negative.");
-        Postcondition OtherDescription = new("result >= 0", string.Empty);
+        Postcondition Instance = new("result >= 0", "The result is not negative.", ConditionSource.Declared);
+        Postcondition OtherCondition = new("result > 0", "The result is not negative.", ConditionSource.Declared);
+        Postcondition OtherDescription = new("result >= 0", string.Empty, ConditionSource.Declared);
+        Postcondition OtherSource = new("result >= 0", "The result is not negative.", ConditionSource.Manual);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance, Is.Not.EqualTo(OtherCondition));
         Assert.That(Instance, Is.Not.EqualTo(OtherDescription));
+        Assert.That(Instance, Is.Not.EqualTo(OtherSource));
     }
 
     [Test]
@@ -81,6 +86,7 @@ internal class PostconditionTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Copy.Condition, Is.EqualTo(Instance.Condition));
         Assert.That(Copy.Description, Is.Empty);
+        Assert.That(Copy.Source, Is.EqualTo(Instance.Source));
         Assert.That(Instance.Description, Is.EqualTo(Sample.PostconditionDescription));
     }
 
@@ -89,13 +95,15 @@ internal class PostconditionTest
     {
         const string Condition = "result >= 0";
         const string Description = "The result is not negative.";
-        const string Json = $$"""{"Condition":"{{Condition}}","Description":"{{Description}}"}""";
+        const string Source = nameof(ConditionSource.Declared);
+        const string Json = $$"""{"Condition":"{{Condition}}","Description":"{{Description}}","Source":"{{Source}}"}""";
 
         Postcondition Instance = Sample.Deserialize<Postcondition>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Condition, Is.EqualTo(Condition));
         Assert.That(Instance.Description, Is.EqualTo(Description));
+        Assert.That(Instance.Source, Is.EqualTo(ConditionSource.Declared));
     }
 
     [Test]
@@ -106,19 +114,33 @@ internal class PostconditionTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Condition, Is.Empty);
         Assert.That(Instance.Description, Is.Empty);
+        Assert.That(Instance.Source, Is.EqualTo(ConditionSource.Manual));
     }
 
     [Test]
     public void TestDeserializeNull()
     {
         const string Null = "null";
-        const string Json = $$"""{"Condition":{{Null}},"Description":{{Null}}}""";
+        const string Json = $$"""{"Condition":{{Null}},"Description":{{Null}},"Source":{{Null}}}""";
 
         Postcondition Instance = Sample.Deserialize<Postcondition>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Condition, Is.Empty);
         Assert.That(Instance.Description, Is.Empty);
+        Assert.That(Instance.Source, Is.EqualTo(ConditionSource.Manual));
+    }
+
+    [Test]
+    public void TestSerializeSource()
+    {
+        string Json = JsonSerializer.Serialize(Sample.CreatePostcondition());
+        using JsonDocument Document = JsonDocument.Parse(Json);
+        JsonElement Source = Document.RootElement.GetProperty(nameof(Postcondition.Source));
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Source.ValueKind, Is.EqualTo(JsonValueKind.String));
+        Assert.That(Source.GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
     }
 
     [Test]
@@ -129,6 +151,7 @@ internal class PostconditionTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Condition, Is.Empty);
         Assert.That(Instance.Description, Is.Empty);
+        Assert.That(Instance.Source, Is.EqualTo(ConditionSource.Manual));
         Assert.That(Postcondition.Empty, Is.SameAs(Instance));
     }
 

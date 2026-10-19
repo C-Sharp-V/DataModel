@@ -8,14 +8,15 @@ using System.Diagnostics;
 /// <param name="Condition">The C# boolean expression that must be true for a call to the method to be valid.</param>
 /// <param name="Exception">The full type name of the exception the method throws if the condition is not met.</param>
 /// <param name="Description">A user-friendly description of the precondition in plain text.</param>
+/// <param name="Source">Where the precondition comes from.</param>
 [DebuggerDisplay("{Condition,nq}")]
-public record Precondition(string Condition, FullTypeName Exception, string Description)
+public record Precondition(string Condition, FullTypeName Exception, string Description, ConditionSource Source)
 {
     #region Init
     /// <summary>
     /// Gets the empty instance, with all members set to their default value.
     /// </summary>
-    public static Precondition Empty { get; } = new(string.Empty, FullTypeName.Empty, string.Empty);
+    public static Precondition Empty { get; } = new(string.Empty, FullTypeName.Empty, string.Empty, ConditionSource.Manual);
     #endregion
 
     #region Properties

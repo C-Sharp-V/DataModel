@@ -15,9 +15,11 @@ The data model is a .NET assembly targeting .NET 10. It contains a set of public
 + A custom implementation of `GetHashCode` is also defined to match the implementation of `Equals`.
 + Collections use either `ImmutableArray<T>` or `ImmutableList<T>`, depending on implementation considerations such as performance. When `ImmutableArray<T>` is used, the collection is either `ImmutableArray<T>.Empty` or not empty, but never the `default` value for that type.
 
+The assembly also contains public enums, used as the type of some members of these classes.
+
 Unless specified otherwise, all reference types, including `String`, are non-nullable.
 
-All classes are grouped in the `CSharpV.Models` namespace.
+All classes and enums are grouped in the `CSharpV.Models` namespace.
 
 If a member is of type `String` and expected to contain a value in a specific format (a qualified name, for instance), the data model does not attempt to validate the string when it is populated. Instead, any code reading the member must validate its content before using it. A set of extensions, described in [this specification][data-model-extensions-spec], is provided for this purpose.
 
@@ -25,7 +27,7 @@ The same applies when different strings are expected to hold the same value (the
 
 ### JSON Serialization and Deserialization
 
-An instance of any class of the data model can be obtained by deserializing a file in JSON format with the `System.Text.Json` deserializer. No custom converter is needed.
+An instance of any class of the data model can be obtained by deserializing a file in JSON format with the `System.Text.Json` deserializer. No custom converter is needed: when a member requires one, the data model declares it itself.
 
 The assembly provides a public source-generated `JsonSerializerContext`, named `DataModelJsonContext` and placed in the `CSharpV.Models` namespace, that covers every class of the data model. Code that cannot use reflection-based serialization or deserialization, for instance because it is published with Native AOT, can use this context instead of declaring its own. The rules of this section apply in the same way whether serialization and deserialization use reflection or this context.
 
@@ -33,10 +35,13 @@ Serializing an instance of a class of the data model, with or without this conte
 
 In the JSON file, an object represents an instance of a class and has one property per member of that class, with the name of the member. Static members, such as the `Empty` instances described below, are not represented. A collection is represented by a JSON array.
 
+An enum member is represented by a JSON string, the name of its value, such as `"Declared"`. Deserialization also accepts the name in a different case, or the numeric value, as a JSON number or a JSON string. Any other string is invalid: deserialization fails and no instance is returned.
+
 The code that implements the data model must allow this deserialization. In particular, when the property for a member is missing from the JSON file, deserialization succeeds and the member is initialized according to its type:
 + A `String` member is initialized with the empty string.
 + A collection member is initialized with an empty collection.
 + A `Boolean` member is initialized with `false`.
++ An enum member is initialized with the value whose number is 0.
 + A member that can be null is initialized with `null`.
 + A member whose type is a class of the data model, and that cannot be null, is initialized with an instance of that class whose members are themselves initialized according to these rules.
 
@@ -44,7 +49,7 @@ A property that is present with the value `null` is handled as if it were missin
 
 As a result, an instance obtained from deserialization offers the same guarantees as an instance created in code: a member of a non-nullable reference type is never `null`, and a collection of type `ImmutableArray<T>` is never the `default` value for that type.
 
-An instance obtained from deserialization can be invalid because of its content: a string that is empty or does not follow the expected format, strings that are not consistent with each other, or a combination of members described as invalid in this document. These are the same cases as for an instance created with a constructor, and they are handled the same way: the data model does not check them.
+An instance obtained from deserialization can be invalid because of its content: a string that is empty or does not follow the expected format, strings that are not consistent with each other, an enum member whose number is not that of a value of the enum, or a combination of members described as invalid in this document. These are the same cases as for an instance created with a constructor, and they are handled the same way: the data model does not check them.
 
 ### Empty Instances
 
@@ -54,6 +59,7 @@ The members of an `Empty` instance are initialized according to the rules used f
 + A `String` member is the empty string.
 + A collection member is an empty collection.
 + A `Boolean` member is `false`.
++ An enum member is the value whose number is 0.
 + A member that can be null is `null`.
 + A member whose type is a class of the data model, and that cannot be null, is equal to the `Empty` instance of that class.
 
@@ -63,9 +69,13 @@ Because empty strings are invalid in most members, `Empty` instances are invalid
 
 ## Limitations
 
-This specification does not cover every C# construct. Any construct that this data model cannot represent, such as nested types or types outside a namespace, must be considered unsupported by the entire framework that uses it. How this is handled is outside the scope of this document.
+This specification does not cover every C# construct. Any construct that this data model cannot represent must be considered unsupported by the entire framework that uses it. How this is handled is outside the scope of this document.
 
-In particular, this data model covers classes, structs, records and interfaces, but only their methods, not their events or properties. It covers ordinary methods and non-static constructors. Operators, finalizers, static constructors and property, indexer and event accessors are not covered. Method parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) section), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
+In particular, this data model covers classes, structs, records and interfaces, including nested ones, but only their methods, not their events or properties. It covers ordinary methods, constructors, static constructors, finalizers, operators including conversion operators, and explicit implementations of interface methods. Property, indexer and event accessors are not covered. Method parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) section), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
+
+Operators and finalizers are represented by the names that the C# compiler gives them, such as `op_Addition` or `Finalize`. The data model does not tell them apart from ordinary methods with the same name.
+
+Types declared in the global namespace are not supported, and no future version of this data model will support them. This includes any string that refers to such a type, such as the type of a method parameter or the name of an implemented interface.
 
 In the rest of this document, a *declaring type* is a class, struct, record or interface.
 
@@ -77,13 +87,15 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 1.2 of the data model. Future versions must update the version number as follows:
-+ If classes are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
+This is the specification of version 2.0 of the data model. Future versions must update the version number as follows:
++ If classes or enums are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
 + If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Breaking changes to string formats count as a modification of a class.
 
 Version 1.1 adds the `Empty` static instances described in the [Empty Instances](#empty-instances) section.
 
 Version 1.2 extends the method signature format to support arrays, pointers and parameters passed by reference, as described in the [Method Signature](#method-signature) section. Every method signature that is valid in version 1.1 is still valid, and represents the same method.
+
+Version 2.0 adds the `ConditionSource` enum and the `Source` member of the `Precondition` and `Postcondition` classes, described in the [Condition Source Description](#condition-source-description) section. It also extends the string formats to support nested types, conversion operators, static constructors and explicit implementations of interface methods. Every string that is valid in version 1.2 is still valid, and represents the same namespace, type or method.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 
@@ -106,6 +118,18 @@ Class name: `FullMethodName`.
 | `TypeName` | `String` | The type name. See the [Type Name](#type-name) section. |
 | `Signature` | `String` | The method signature, including its name and parameter types. See the [Method Signature](#method-signature) section. |
 
+### Condition Source Description
+
+Enum name: `ConditionSource`.
+
+| Value | Number | Comment |
+| ----- | ------ | ------- |
+| `Manual` | 0 | The condition was written by hand, rather than obtained from the documentation of the method. |
+| `Declared` | 1 | The condition was converted from documentation in which the author states it explicitly, such as a dedicated documentation tag. |
+| `Inferred` | 2 | The condition was inferred from documentation that does not state it explicitly, such as the description of an exception the method throws. |
+
+Note: how sources of conditions are found in documentation, and how code that uses the data model treats conditions according to their source, are outside the scope of this document.
+
 ### Method Precondition Description
 
 Class name: `Precondition`.
@@ -115,6 +139,7 @@ Class name: `Precondition`.
 | `Condition` | `String` | The string representation of the C# boolean expression that must be true for a call to the method to be valid. |
 | `Exception` | `FullTypeName`  | The full type name of the exception the method throws if the condition is not met. |
 | `Description` | `String`  | A user-friendly description of the precondition in plain text. It can be the empty string. |
+| `Source` | `ConditionSource` | Where the precondition comes from. See the [Condition Source Description](#condition-source-description) section. |
 
 Note: `Condition` is validated by a C# compiler; that validation is outside the scope of this document. The empty string, though, is invalid.
 
@@ -126,8 +151,11 @@ Class name: `Postcondition`.
 | ----------- | ---- | ------- |
 | `Condition` | `String` | The string representation of the C# boolean expression that is true when the method returns. |
 | `Description` | `String`  | A user-friendly description of the postcondition in plain text. It can be the empty string. |
+| `Source` | `ConditionSource` | Where the postcondition comes from. See the [Condition Source Description](#condition-source-description) section. |
 
 Note: `Condition` is validated by a C# compiler; that validation, or how the expression refers to the returned value, is outside the scope of this document. The empty string, though, is invalid.
+
+Note: a `Postcondition` object whose `Source` is `ConditionSource.Inferred` is valid, but does not occur in practice.
 
 ### Method Contract Description
 
@@ -193,9 +221,11 @@ When a number of type parameters, or the index of a type parameter, is specified
 + A count is written with digits `0` to `9` only, without leading zeroes, is greater than zero and fits in a C# `int`.
 + An index follows the same rules, except that zero is allowed, written as the single digit `0`.
 
-An index is less than the number of type parameters of the declaring type when it follows one backtick, or of the method when it follows two backticks.
+An index that follows two backticks is less than the number of type parameters of the method.
 
-Note: the number of type parameters of the declaring type is not part of a method signature, so a method signature that contains an index after a single backtick cannot be fully validated in isolation.
+An index that follows one backtick is less than the total number of type parameters of the declaring type and of all the types that contain it. These type parameters are numbered in a single sequence, starting with those of the outermost containing type, the type parameters of each type in the order of their declaration. For example, in the type `Outer<T>.Inner<U>`, `` `0`` is `T` and `` `1`` is `U`. In a type nested in `Outer<T>.Inner<U>` that declares no type parameters, these indexes are the same.
+
+Note: this total is the sum of the counts in the type name of the declaring type, as specified in the [Type Name](#type-name) section: the containing types that are not part of the type name are not generic. The type name of the declaring type is not part of a method signature, so a method signature that contains an index after a single backtick cannot be fully validated in isolation.
 
 ### Identifiers
 
@@ -228,7 +258,7 @@ Note: these rules apply to names as they appear in assembly metadata and in docu
 + A name that starts with `@` is not a valid identifier. In source code, `@` is only a prefix that allows a keyword to be used as a name, and is not part of the name.
 + A Unicode escape sequence such as `\u0041` is not a valid identifier, because the backslash is not a part character.
 + A name that contains a character outside the Basic Multilingual Plane is not a valid identifier, because that character is made of two surrogate code units and neither is a start or part character.
-+ The constructor name `#ctor` is not a valid identifier. Formats that accept it, such as the method signature, say so explicitly.
++ The constructor names `#ctor` and `#cctor` are not valid identifiers. Formats that accept them, such as the method signature, say so explicitly.
 
 ### Namespace Qualified Name
 
@@ -240,25 +270,50 @@ Note: as a result, a namespace qualified name is never the empty string, does no
 
 ### Type Name
 
-A type name is a string that represents the name of a type. It is a valid identifier as specified in the [Identifiers](#identifiers) section, followed, for a generic type, by a backtick and the number of type parameters, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section.
+A type name is a string that represents the name of a type, including the types that contain it if it is nested. It consists of one or more type segments separated by dots, from the outermost containing type to the type itself. Each type segment is a valid identifier, as specified in the [Identifiers](#identifiers) section, followed, if that type declares type parameters, by a backtick and the number of type parameters it declares, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. This number does not include the type parameters of the containing types.
+
+If a type name has more than one type segment, its first type segment is followed by a backtick and a number of type parameters.
+
+Examples:
+
+| C# type | Namespace qualified name | Type name |
+| ------- | ------------------------ | --------- |
+| `System.Collections.Generic.List<T>` | `System.Collections.Generic` | ```List`1``` |
+| `Ns.Outer<T>.Inner<U>` | `Ns` | ```Outer`1.Inner`1``` |
+| `Ns.Outer<T>.Plain` | `Ns` | ```Outer`1.Plain``` |
+| `Ns.NonGenericOuter.Nested` | `Ns.NonGenericOuter` | `Nested` |
+| `Ns.NonGenericOuter.Outer<T>.Plain` | `Ns.NonGenericOuter` | ```Outer`1.Plain``` |
+
+Note: the documentation IDs that the C# compiler writes do not tell a containing type from a namespace when the containing type is not generic: `Ns.NonGenericOuter.Nested` is written the same way whether `NonGenericOuter` is a namespace or a type. The rule above makes the split between the namespace and the type name unique: the type name starts at the first type segment that declares type parameters, or is the last type segment if none does. As a consequence, the containing types that come before the first generic one are represented as part of the namespace.
 
 ### Method Signature
 
 A method signature is a string that represents the name of a method, its parameters and their types. It consists of the following parts, in order:
-+ A method identifier part, which is a valid identifier as specified in the [Identifiers](#identifiers) section or, if the method is a constructor, the literal `#ctor`.
-+ If the method is generic, two backticks followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. A constructor is never generic.
-+ If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameters, each written as specified in the [Parameters](#parameters) section, followed by a right parenthesis.
++ A method identifier part, which is one of:
+  * A valid identifier, as specified in the [Identifiers](#identifiers) section.
+  * The literal `#ctor` if the method is a constructor, or `#cctor` if it is a static constructor.
+  * An explicit implementation name if the method is an explicit implementation of an interface method, as specified in the [Explicit Interface Implementations](#explicit-interface-implementations) section.
++ If the method is generic, two backticks followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. A constructor or a static constructor is never generic.
++ If the method accepts parameters, a left parenthesis followed by a comma-separated list of the parameters, each written as specified in the [Parameters](#parameters) section, followed by a right parenthesis. A static constructor never accepts parameters.
++ If the method identifier part is `op_Implicit`, `op_Explicit` or `op_CheckedExplicit`, a tilde (`~`) followed by the return type of the method, written as a parameter type as specified in the [Parameter Types](#parameter-types) section. This part is required for these three method identifier parts, and invalid for any other, including an explicit implementation name.
+
+Note: `op_Implicit`, `op_Explicit` and `op_CheckedExplicit` are the names of conversion operators. C# allows two conversion operators that differ only by their return type, so the return type is part of their method signature. The C# compiler does not write it for an explicit implementation of a conversion operator declared in an interface, and neither does this format.
 
 Examples:
 
 | C# declaration | Method signature |
-| --- | --- |
+| -------------- | ---------------- |
 | `void Clear()` | `Clear` |
 | `Foo(string name)` (a constructor) | `#ctor(System.String)` |
 | `void Add<T>(T item, List<T> list)` | ```Add``1(``0,System.Collections.Generic.List{``0})``` |
 | `bool TryParse(string text, out int value)` | `TryParse(System.String,System.Int32@)` |
 | `void Fill(int[] row, in double[,] grid)` | `Fill(System.Int32[],System.Double[0:,0:]@)` |
 | `void Copy(byte* source, int[][,] blocks)` | `Copy(System.Byte*,System.Int32[0:,0:][])` |
+| `void Run<V>(T t, U u, V v)` (in the type `Outer<T>.Inner<U>`) | ```Run``1(`0,`1,``0)``` |
+| `static Money()` (a static constructor) | `#cctor` |
+| `static implicit operator decimal(Money m)` (in the type `Ns.Money`) | `op_Implicit(Ns.Money)~System.Decimal` |
+| `void IDisposable.Dispose()` | `System#IDisposable#Dispose` |
+| `bool IEquatable<List<T>>.Equals(List<T> other)` (in a type with a type parameter `T`) | ```System#IEquatable{System#Collections#Generic#List{T}}#Equals(System.Collections.Generic.List{`0})``` |
 
 #### Parameters
 
@@ -282,8 +337,10 @@ The base type is either:
 + Some other type (including built-in types), specified as follows:
   * The qualified name of the namespace in which the type is defined, as specified in the [Namespace Qualified Name](#namespace-qualified-name) section.
   * A dot.
-  * The type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section.
-  * If the type is generic, a left curly bracket followed by a comma-separated list of its type arguments, each written as a parameter type according to the rules of this section, followed by a right curly bracket.
+  * One or more type segments separated by dots, from the outermost containing type to the type itself. Each type segment is a valid identifier, as specified in the [Identifiers](#identifiers) section, followed, if that type declares type parameters, by a left curly bracket, a comma-separated list of the type arguments of these type parameters, each written as a parameter type according to the rules of this section, and a right curly bracket.
+  * As in the [Type Name](#type-name) section, if there is more than one type segment, the first one is followed by type arguments.
+
+For example, the C# type `Dictionary<int, string>.KeyCollection` is written `System.Collections.Generic.Dictionary{System.Int32,System.String}.KeyCollection`.
 
 Each suffix is either:
 + An asterisk (`*`), for a pointer to the type written before it.
@@ -295,11 +352,48 @@ Each suffix applies to the base type and to all the suffixes before it. As a res
 
 Note: these rules follow the format of the documentation IDs that the C# compiler writes to documentation files. In particular, `0:` is the lower bound of a dimension, which is always zero for C# arrays. The general documentation ID format also allows other lower bounds and dimension sizes, such as `[1:5]`, but this format does not: each dimension of a multidimensional array is written exactly `0:`, and a single-dimensional array is written exactly `[]`, never `[0:]`.
 
+#### Explicit Interface Implementations
+
+An explicit implementation name consists of the following parts, in order:
++ The name of the implemented interface, written in the encoding specified below.
++ A number sign (`#`).
++ The identifier of the implemented method, a valid identifier as specified in the [Identifiers](#identifiers) section.
+
+This encoding is the one the C# compiler uses in documentation IDs. It is close to C# source code, and differs from the one specified in the [Parameter Types](#parameter-types) section. A type is written as a base type followed by zero or more suffixes, and the base type is either:
++ A named type, written as its namespace qualified name and its type segments, as specified in the [Type Name](#type-name) section, with each dot replaced by a number sign (`#`). A type segment of a type that declares type parameters is not followed by a backtick and a count, but by a left curly bracket, a comma-separated list of the type arguments of these type parameters, each written in this encoding, and a right curly bracket. As in the [Type Name](#type-name) section, if there is more than one type segment, the first one is followed by type arguments.
++ A type parameter of the declaring type or of one of the types that contain it, written as its name, as declared in source code. This is a valid identifier.
+
+Each suffix is either:
++ A question mark (`?`), for a nullable value type whose underlying type is the type written before it.
++ An array suffix, for an array whose elements are of the type written before it: `[]` for a single-dimensional array, or, for a multidimensional array of rank *n*, a left square bracket, followed by *n* - 1 commas, followed by a right square bracket. For example, `[,]` for rank 2.
+
+As in the [Parameter Types](#parameter-types) section, each suffix applies to the base type and to all the suffixes before it: the C# type `int[][,]` is written `System#Int32[,][]`.
+
+The name of the implemented interface is always a named type without suffixes. Only its type arguments can be type parameters or have suffixes.
+
+Examples:
+
+| C# interface | Encoding |
+| ------------ | -------- |
+| `System.IDisposable` | `System#IDisposable` |
+| `IComparer<KeyValuePair<int, T>>` | `System#Collections#Generic#IComparer{System#Collections#Generic#KeyValuePair{System#Int32,T}}` |
+| `IEquatable<int?[]>` | `System#IEquatable{System#Int32?[]}` |
+| `IEquatable<(int, T)>` | `System#IEquatable{System#ValueTuple{System#Int32,T}}` |
+| `Ns.Host<string>.IInner<T>` | `Ns#Host{System#String}#IInner{T}` |
+
+Note: the type arguments of the interface are separated by commas, so an explicit implementation name can contain commas. They are always between curly brackets, which tells them apart from the commas that separate the parameters of the method.
+
+Note: nullable reference types are written without a question mark: `IEquatable<string?>` is written `System#IEquatable{System#String}`.
+
+Note: when the source code uses the `nint` or `nuint` keyword in a type argument, the C# compiler writes it as is, for example `System#IEquatable{nint}`, rather than `System#IntPtr`. Since `nint` and `nuint` are valid identifiers, these names are accepted as if they were type parameters. As a result, the same interface can be written in two ways, depending on the source code. The data model does not check that a name is the name of a type parameter, and does not normalize these names.
+
 ### Declaring Type Signature
 
 A declaring type signature is a string that represents the name of a declaring type. It consists of the following parts, in order:
 + The qualified name of the namespace in which the declaring type is defined, as specified in the [Namespace Qualified Name](#namespace-qualified-name) section. This is identical to the `Namespace` member of a `FullTypeName` object.
 + A dot.
-+ The declaring type identifier, a valid identifier as specified in the [Identifiers](#identifiers) section. If the declaring type is generic, a backtick followed by the number of type parameters it takes, as specified in the [Type Parameter Counts and Indexes](#type-parameter-counts-and-indexes) section. This is identical to the `TypeName` member of a `FullTypeName` object.
++ The type name of the declaring type, as specified in the [Type Name](#type-name) section. This is identical to the `TypeName` member of a `FullTypeName` object.
+
+Examples: ```System.Collections.Generic.List`1```, ```Ns.Outer`1.Inner`1```.
 
 [data-model-extensions-spec]: https://github.com/C-Sharp-V/DataModelExtensions/blob/master/Doc/DataModelExtensions-Specification.md

@@ -7,14 +7,15 @@ using System.Diagnostics;
 /// </summary>
 /// <param name="Condition">The C# boolean expression that is true when the method returns.</param>
 /// <param name="Description">A user-friendly description of the postcondition in plain text.</param>
+/// <param name="Source">Where the postcondition comes from.</param>
 [DebuggerDisplay("{Condition,nq}")]
-public record Postcondition(string Condition, string Description)
+public record Postcondition(string Condition, string Description, ConditionSource Source)
 {
     #region Init
     /// <summary>
     /// Gets the empty instance, with all members set to their default value.
     /// </summary>
-    public static Postcondition Empty { get; } = new(string.Empty, string.Empty);
+    public static Postcondition Empty { get; } = new(string.Empty, string.Empty, ConditionSource.Manual);
     #endregion
 
     #region Properties

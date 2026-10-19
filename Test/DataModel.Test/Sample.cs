@@ -12,10 +12,13 @@ internal static class Sample
     public const string TypeSignature = "System.Int32";
     public const string AssemblyName = "System.Runtime";
 
-    // Passing a null literal to Equals is reported as dead code by the analyzers; a null of unknown origin is not.
-    public static T? CreateNull<T>()
+    // A null literal is reported by the analyzers, as dead code or as a null passed to a non-nullable parameter; a null of unknown origin is not.
+    public static T CreateNull<T>()
         where T : class
-        => null;
+    {
+        T[] Holder = new T[1];
+        return Holder[0];
+    }
 
     public static T Deserialize<T>(string json)
         where T : class
@@ -32,10 +35,10 @@ internal static class Sample
         => new("System", "Int32", signature);
 
     public static Precondition CreatePrecondition(string condition = "value is not null")
-        => new(condition, CreateFullTypeName("ArgumentNullException"), PreconditionDescription);
+        => new(condition, CreateFullTypeName("ArgumentNullException"), PreconditionDescription, ConditionSource.Declared);
 
     public static Postcondition CreatePostcondition(string condition = "result >= 0")
-        => new(condition, PostconditionDescription);
+        => new(condition, PostconditionDescription, ConditionSource.Declared);
 
     public static MethodContract CreateMethodContract(string signature = MethodSignature)
         => new(signature, InheritDoc: null, [CreatePrecondition()], [CreatePostcondition()], [CreateFullTypeName()], NoThrow: false);
