@@ -8,15 +8,15 @@
 
         <AssemblyName>CSharpV.DataModel</AssemblyName>
         <RootNamespace>CSharpV.Models</RootNamespace>
-        <Version>2.0.0</Version>
+        <Version>2.0.1</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V DataModel</Title>
         <Description>The data model used in C#V components.</Description>
         <Copyright>Copyright © 2026 David Le Bansais</Copyright>
-        <AssemblyVersion>2.0.0.5</AssemblyVersion>
-        <FileVersion>2.0.0.5</FileVersion>
+        <AssemblyVersion>2.0.1.6</AssemblyVersion>
+        <FileVersion>2.0.1.6</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/DataModel</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -80,20 +80,17 @@
         <Exec Command="if exist &quot;$(SolutionDir)signfile.bat&quot; call &quot;$(SolutionDir)signfile.bat&quot; &quot;$(SolutionDir)&quot; &quot;$(Configuration)-$(Platform)&quot; &quot;$(TargetPath)&quot;" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
 
         <ItemGroup>
-            <PackageRuntimeFile Include="$(TargetDir)$(TargetName).dll" />
-            <PackageRuntimeFile Include="$(TargetDir)$(TargetName).pdb" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-            <PackageRefFile Include="$(TargetRefPath)" />
-            <PackageRefFile Include="$(TargetDir)$(TargetName).xml" />
+            <PackageLibFile Include="$(TargetDir)$(TargetName).dll" />
+            <PackageLibFile Include="$(TargetDir)$(TargetName).xml" />
+            <PackageLibFile Include="$(TargetDir)$(TargetName).pdb" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         </ItemGroup>
 
-        <Copy SourceFiles="@(PackageRuntimeFile)" DestinationFolder="$(SolutionDir)nuget-debug\runtimes\win-x64\lib\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
-        <Copy SourceFiles="@(PackageRefFile)" DestinationFolder="$(SolutionDir)nuget-debug\ref\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+        <Copy SourceFiles="@(PackageLibFile)" DestinationFolder="$(SolutionDir)nuget-debug\lib\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         <Copy SourceFiles="package-icon.png" DestinationFolder="$(SolutionDir)nuget-debug\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         <Copy SourceFiles="README-short.md" DestinationFolder="$(SolutionDir)nuget-debug\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
         <Copy SourceFiles="C-Sharp-V.DataModel-Debug.targets" DestinationFolder="$(SolutionDir)nuget-debug\buildTransitive\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
 
-        <Copy SourceFiles="@(PackageRuntimeFile)" DestinationFolder="$(SolutionDir)nuget\runtimes\win-x64\lib\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
-        <Copy SourceFiles="@(PackageRefFile)" DestinationFolder="$(SolutionDir)nuget\ref\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
+        <Copy SourceFiles="@(PackageLibFile)" DestinationFolder="$(SolutionDir)nuget\lib\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
         <Copy SourceFiles="package-icon.png" DestinationFolder="$(SolutionDir)nuget\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
         <Copy SourceFiles="README-short.md" DestinationFolder="$(SolutionDir)nuget\" Condition="'$(Configuration)|$(Platform)'=='Release|x64'" />
     </Target>
