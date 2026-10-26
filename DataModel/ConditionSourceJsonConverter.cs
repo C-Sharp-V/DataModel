@@ -31,6 +31,7 @@ internal sealed class ConditionSourceJsonConverter : JsonConverter<ConditionSour
     public override void Write(Utf8JsonWriter writer, ConditionSource value, JsonSerializerOptions options)
         => StringEnumConverter.Write(writer, value, options);
 
+    // ! The factory always returns a converter of the type it converts.
     private static JsonConverter<ConditionSource> CreateStringEnumConverter()
-        => (JsonConverter<ConditionSource>)new JsonStringEnumConverter<ConditionSource>().CreateConverter(typeof(ConditionSource), new JsonSerializerOptions());
+        => (new JsonStringEnumConverter<ConditionSource>().CreateConverter(typeof(ConditionSource), new JsonSerializerOptions()) as JsonConverter<ConditionSource>)!;
 }

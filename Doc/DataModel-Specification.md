@@ -10,7 +10,9 @@ C#V components (a documentation parser tool, an analyzer, a compiler, and more) 
 
 ## Architecture
 
-The data model is a .NET assembly targeting .NET 10. It contains a set of public classes representing data. Unless specified otherwise, all instances of these classes are immutable:
+The data model is a .NET assembly targeting .NET 10 and .NET Standard 2.0. The .NET Standard 2.0 target allows the assembly to be loaded by components that cannot reference a .NET 10 assembly, such as a Roslyn analyzer or source generator. Both targets expose the same public classes, enums and members, and behave as specified in this document.
+
+The assembly contains a set of public classes representing data. Unless specified otherwise, all instances of these classes are immutable:
 + They are `record` types with a custom implementation of `Equals` that uses `SequenceEqual` to compare collections. The definition of how items are ordered in these collections is outside the scope of this document. Duplicates (items that are equal according to `Equals`) are allowed, and whether that makes the collection valid or invalid is decided case by case, which is outside the scope of this document.
 + A custom implementation of `GetHashCode` is also defined to match the implementation of `Equals`.
 + Collections use either `ImmutableArray<T>` or `ImmutableList<T>`, depending on implementation considerations such as performance. When `ImmutableArray<T>` is used, the collection is either `ImmutableArray<T>.Empty` or not empty, but never the `default` value for that type.

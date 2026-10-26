@@ -1,22 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net10.0</TargetFrameworks>
+        <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
         <LangVersion>14</LangVersion>
         <Nullable>enable</Nullable>
         <Platforms>x64</Platforms>
 
         <AssemblyName>CSharpV.DataModel</AssemblyName>
         <RootNamespace>CSharpV.Models</RootNamespace>
-        <Version>2.0.1</Version>
+        <Version>2.1.0</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V DataModel</Title>
         <Description>The data model used in C#V components.</Description>
         <Copyright>Copyright © 2026 David Le Bansais</Copyright>
-        <AssemblyVersion>2.0.1.6</AssemblyVersion>
-        <FileVersion>2.0.1.6</FileVersion>
+        <AssemblyVersion>2.1.0.7</AssemblyVersion>
+        <FileVersion>2.1.0.7</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/DataModel</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
@@ -36,7 +36,7 @@
         <PackageTags>C#V;datamodel;verification</PackageTags>
     </PropertyGroup>
 
-    <PropertyGroup>
+    <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
         <IsAotCompatible>true</IsAotCompatible>
         <VerifyReferenceAotCompatibility>true</VerifyReferenceAotCompatibility>
     </PropertyGroup>
@@ -75,11 +75,18 @@
         </PackageReference>
     </ItemGroup>
 
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Bcl.HashCode" Version="6.0.0" GeneratePathProperty="true" Condition="'$(TargetFramework)'=='netstandard2.0'" />
+        <PackageReference Include="System.Collections.Immutable" Version="8.0.0" Condition="'$(TargetFramework)'=='netstandard2.0'" />
+        <PackageReference Include="System.Text.Json" Version="8.0.6" Condition="'$(TargetFramework)'=='netstandard2.0'" />
+    </ItemGroup>
+
     <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SolutionDir)'!='*Undefined*'">
         <ItemGroup>
             <PackageLibFile Include="$(TargetDir)$(TargetName).dll" />
             <PackageLibFile Include="$(TargetDir)$(TargetName).xml" />
             <PackageLibFile Include="$(TargetDir)$(TargetName).pdb" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+            <PackageLibFile Include="$(PkgMicrosoft_Bcl_HashCode)\lib\netstandard2.0\Microsoft.Bcl.HashCode.dll" Condition="'$(TargetFramework)'=='netstandard2.0'" />
         </ItemGroup>
 
         <Copy SourceFiles="@(PackageLibFile)" DestinationFolder="$(SolutionDir)nuget-debug\lib\$(TargetFramework)\" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
