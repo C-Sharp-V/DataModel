@@ -231,10 +231,11 @@ internal class AssemblyContractTest
     public void TestDeserializeWithContext()
     {
         const string EmptyObject = "{}";
-        const string Json = $$"""{"Namespaces":[{"Types":[{"Methods":[{"Preconditions":[{{EmptyObject}}],"Postconditions":[{{EmptyObject}}],"Exceptions":[{{EmptyObject}}]}]}]}]}""";
+        const string Json = $$$"""{"Namespaces":[{"Types":[{"Methods":[{"Contract":{"Preconditions":[{{{EmptyObject}}}],"Postconditions":[{{{EmptyObject}}}],"Exceptions":[{{{EmptyObject}}}]}}],"Properties":[{"GetterContract":{{{EmptyObject}}}}]}]}]}""";
 
         AssemblyContract Instance = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.AssemblyContract);
         MethodContract Method = Instance.Namespaces[0].Types[0].Methods[0];
+        PropertyContract Property = Instance.Namespaces[0].Types[0].Properties[0];
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Hash, Is.Empty);
@@ -242,11 +243,14 @@ internal class AssemblyContractTest
         Assert.That(Instance.Namespaces[0].Types[0].Signature, Is.Empty);
         Assert.That(Method.Signature, Is.Empty);
         Assert.That(Method.InheritDoc, Is.Null);
-        Assert.That(Method.Preconditions[0].Condition, Is.Empty);
-        Assert.That(Method.Preconditions[0].Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
-        Assert.That(Method.Postconditions[0].Condition, Is.Empty);
-        Assert.That(Method.Exceptions[0].TypeName, Is.Empty);
-        Assert.That(Method.NoThrow, Is.False);
+        Assert.That(Method.Contract.Preconditions[0].Condition, Is.Empty);
+        Assert.That(Method.Contract.Preconditions[0].Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
+        Assert.That(Method.Contract.Postconditions[0].Condition, Is.Empty);
+        Assert.That(Method.Contract.Exceptions[0].TypeName, Is.Empty);
+        Assert.That(Method.Contract.NoThrow, Is.False);
+        Assert.That(Property.Signature, Is.Empty);
+        Assert.That(Property.GetterContract, Is.EqualTo(MemberContract.Empty));
+        Assert.That(Property.SetterContract, Is.Null);
     }
 
     [Test]

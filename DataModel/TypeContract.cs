@@ -9,15 +9,16 @@ using System.Linq;
 /// Represents the contract of a declaring type.
 /// </summary>
 /// <param name="Signature">The declaring type signature, including its namespace and name.</param>
-/// <param name="Methods">The list of methods in the declaring type.</param>
+/// <param name="Methods">The list of methods in the declaring type, including constructors, static constructors, finalizers and operators.</param>
+/// <param name="Properties">The list of properties and indexers in the declaring type.</param>
 [DebuggerDisplay("{Signature,nq}")]
-public record TypeContract(string Signature, ImmutableArray<MethodContract> Methods)
+public record TypeContract(string Signature, ImmutableArray<MethodContract> Methods, ImmutableArray<PropertyContract> Properties)
 {
     #region Init
     /// <summary>
     /// Gets the empty instance, with all members set to their default value.
     /// </summary>
-    public static TypeContract Empty { get; } = new(string.Empty, []);
+    public static TypeContract Empty { get; } = new(string.Empty, [], []);
     #endregion
 
     #region Properties
@@ -27,9 +28,14 @@ public record TypeContract(string Signature, ImmutableArray<MethodContract> Meth
     public string Signature { get; init; } = Signature ?? string.Empty;
 
     /// <summary>
-    /// Gets the list of methods in the declaring type.
+    /// Gets the list of methods in the declaring type, including constructors, static constructors, finalizers and operators.
     /// </summary>
     public ImmutableArray<MethodContract> Methods { get; init => field = value.IsDefault ? [] : value; } = Methods.IsDefault ? [] : Methods;
+
+    /// <summary>
+    /// Gets the list of properties and indexers in the declaring type.
+    /// </summary>
+    public ImmutableArray<PropertyContract> Properties { get; init => field = value.IsDefault ? [] : value; } = Properties.IsDefault ? [] : Properties;
     #endregion
 
     #region Equality
@@ -38,10 +44,11 @@ public record TypeContract(string Signature, ImmutableArray<MethodContract> Meth
         => other is not null &&
            EqualityContract == other.EqualityContract &&
            Signature == other.Signature &&
-           Methods.SequenceEqual(other.Methods);
+           Methods.SequenceEqual(other.Methods) &&
+           Properties.SequenceEqual(other.Properties);
 
     /// <inheritdoc/>
     public override int GetHashCode()
-        => HashCode.Combine(EqualityContract, Signature, SequenceHash.Combine(Methods));
+        => HashCode.Combine(EqualityContract, Signature, SequenceHash.Combine(Methods), SequenceHash.Combine(Properties));
     #endregion
 }

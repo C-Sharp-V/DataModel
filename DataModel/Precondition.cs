@@ -3,10 +3,10 @@ namespace CSharpV.Models;
 using System.Diagnostics;
 
 /// <summary>
-/// Represents a precondition of a method.
+/// Represents a precondition of a method or accessor.
 /// </summary>
-/// <param name="Condition">The C# boolean expression that must be true for a call to the method to be valid.</param>
-/// <param name="Exception">The full type name of the exception the method throws if the condition is not met.</param>
+/// <param name="Condition">The C# boolean expression that must be true for a call to the method or accessor to be valid.</param>
+/// <param name="Exception">The full type name of the exception the method or accessor throws if the condition is not met.</param>
 /// <param name="Description">A user-friendly description of the precondition in plain text.</param>
 /// <param name="Source">Where the precondition comes from.</param>
 [DebuggerDisplay("{Condition,nq}")]
@@ -21,12 +21,12 @@ public record Precondition(string Condition, FullTypeName Exception, string Desc
 
     #region Properties
     /// <summary>
-    /// Gets the C# boolean expression that must be true for a call to the method to be valid.
+    /// Gets the C# boolean expression that must be true for a call to the method or accessor to be valid.
     /// </summary>
     public string Condition { get; init; } = Condition ?? string.Empty;
 
     /// <summary>
-    /// Gets the full type name of the exception the method throws if the condition is not met.
+    /// Gets the full type name of the exception the method or accessor throws if the condition is not met.
     /// </summary>
     public FullTypeName Exception { get; init; } = Exception ?? FullTypeName.Empty;
 

@@ -67,13 +67,13 @@ The members of an `Empty` instance are initialized according to the rules used f
 
 As a result, an `Empty` instance is equal to the instance obtained by deserializing an empty JSON object into the same class.
 
-Because empty strings are invalid in most members, `Empty` instances are invalid, with two exceptions: `AssemblyContract.Empty`, whose members can all be empty, and `FullMethodName.Empty` when it is the value of the `InheritDoc` member of a `MethodContract` object (see the [Method Contract Description](#method-contract-description) section). The data model does not check this, in the same way as for any other instance.
+Because empty strings are invalid in most members, `Empty` instances are invalid, with three exceptions: `AssemblyContract.Empty`, whose members can all be empty, `MemberContract.Empty`, which has no string member, and `FullMemberName.Empty` when it is the value of the `InheritDoc` member of a `MethodContract` or `PropertyContract` object (see the [Method Contract Description](#method-contract-description) and [Property Contract Description](#property-contract-description) sections). The data model does not check this, in the same way as for any other instance.
 
 ## Limitations
 
 This specification does not cover every C# construct. Any construct that this data model cannot represent must be considered unsupported by the entire framework that uses it. How this is handled is outside the scope of this document.
 
-In particular, this data model covers classes, structs, records and interfaces, including nested ones, but only their methods, not their events or properties. It covers ordinary methods, constructors, static constructors, finalizers, operators including conversion operators, and explicit implementations of interface methods. Property, indexer and event accessors are not covered. Method parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) section), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
+In particular, this data model covers classes, structs, records and interfaces, including nested ones, but only their methods and properties, not their events. It covers ordinary methods, constructors, static constructors, finalizers, operators including conversion operators, and explicit implementations of interface methods. It also covers properties, indexers, and explicit implementations of interface properties and indexers; their accessors are represented as part of the property, not as methods. Event accessors are not covered. Method and indexer parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) and [Property Signature](#property-signature) sections), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
 
 Operators and finalizers are represented by the names that the C# compiler gives them, such as `op_Addition` or `Finalize`. The data model does not tell them apart from ordinary methods with the same name.
 
@@ -89,7 +89,7 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 2.0 of the data model. Future versions must update the version number as follows:
+This is the specification of version 3.0 of the data model. Future versions must update the version number as follows:
 + If classes or enums are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
 + If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Breaking changes to string formats count as a modification of a class.
 
@@ -98,6 +98,14 @@ Version 1.1 adds the `Empty` static instances described in the [Empty Instances]
 Version 1.2 extends the method signature format to support arrays, pointers and parameters passed by reference, as described in the [Method Signature](#method-signature) section. Every method signature that is valid in version 1.1 is still valid, and represents the same method.
 
 Version 2.0 adds the `ConditionSource` enum and the `Source` member of the `Precondition` and `Postcondition` classes, described in the [Condition Source Description](#condition-source-description) section. It also extends the string formats to support nested types, conversion operators, static constructors and explicit implementations of interface methods. Every string that is valid in version 1.2 is still valid, and represents the same namespace, type or method.
+
+Version 3.0 adds support for properties and indexers:
++ The `MemberContract` class is added, described in the [Member Contract Description](#member-contract-description) section. The `Preconditions`, `Postconditions`, `Exceptions` and `NoThrow` members of the `MethodContract` class are moved to this class, and replaced by the `Contract` member of `MethodContract`.
++ The `PropertyContract` class is added, described in the [Property Contract Description](#property-contract-description) section, and the `Properties` member is added to the `TypeContract` class.
++ The `FullMethodName` class is renamed `FullMemberName`, described in the [Full Member Name Description](#full-member-name-description) section. Its members are unchanged.
++ The property signature format is added, described in the [Property Signature](#property-signature) section, and explicit implementation names can name a property or an indexer.
+
+Note: `System.Text.Json` ignores JSON properties that do not match a member by default. As a result, deserializing a `MethodContract` object written in version 2.0 succeeds, but its preconditions, postconditions, exceptions and `NoThrow` value are lost: its `Contract` member is equal to `MemberContract.Empty`.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 
@@ -110,15 +118,17 @@ Class name: `FullTypeName`.
 | `Namespace` | `String` | The namespace qualified name. See the [Namespace Qualified Name](#namespace-qualified-name) section. |
 | `TypeName` | `String` | The type name. See the [Type Name](#type-name) section. |
 
-### Full Method Name Description
+### Full Member Name Description
 
-Class name: `FullMethodName`.
+Class name: `FullMemberName`.
 
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
 | `Namespace` | `String` | The namespace qualified name. See the [Namespace Qualified Name](#namespace-qualified-name) section. |
 | `TypeName` | `String` | The type name. See the [Type Name](#type-name) section. |
-| `Signature` | `String` | The method signature, including its name and parameter types. See the [Method Signature](#method-signature) section. |
+| `Signature` | `String` | The member signature: either a method signature, including its name and parameter types, or a property signature, including its name and, for an indexer, its parameter types. See the [Method Signature](#method-signature) and [Property Signature](#property-signature) sections. |
+
+Note: a `FullMemberName` object does not state whether it names a method or a property. C# does not allow a method and a property, including an indexer, to have the same name in the same type, so the signature identifies the member without this information.
 
 ### Condition Source Description
 
@@ -126,38 +136,53 @@ Enum name: `ConditionSource`.
 
 | Value | Number | Comment |
 | ----- | ------ | ------- |
-| `Manual` | 0 | The condition was written by hand, rather than obtained from the documentation of the method. |
+| `Manual` | 0 | The condition was written by hand, rather than obtained from the documentation of the method or property. |
 | `Declared` | 1 | The condition was converted from documentation in which the author states it explicitly, such as a dedicated documentation tag. |
-| `Inferred` | 2 | The condition was inferred from documentation that does not state it explicitly, such as the description of an exception the method throws. |
+| `Inferred` | 2 | The condition was inferred from documentation that does not state it explicitly, such as the description of an exception the method or accessor throws. |
 
 Note: how sources of conditions are found in documentation, and how code that uses the data model treats conditions according to their source, are outside the scope of this document.
 
-### Method Precondition Description
+### Precondition Description
 
 Class name: `Precondition`.
 
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
-| `Condition` | `String` | The string representation of the C# boolean expression that must be true for a call to the method to be valid. |
-| `Exception` | `FullTypeName`  | The full type name of the exception the method throws if the condition is not met. |
+| `Condition` | `String` | The string representation of the C# boolean expression that must be true for a call to the method or accessor to be valid. |
+| `Exception` | `FullTypeName`  | The full type name of the exception the method or accessor throws if the condition is not met. |
 | `Description` | `String`  | A user-friendly description of the precondition in plain text. It can be the empty string. |
 | `Source` | `ConditionSource` | Where the precondition comes from. See the [Condition Source Description](#condition-source-description) section. |
 
 Note: `Condition` is validated by a C# compiler; that validation is outside the scope of this document. The empty string, though, is invalid.
 
-### Method Postcondition Description
+### Postcondition Description
 
 Class name: `Postcondition`.
 
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
-| `Condition` | `String` | The string representation of the C# boolean expression that is true when the method returns. |
+| `Condition` | `String` | The string representation of the C# boolean expression that is true when the method or accessor returns. |
 | `Description` | `String`  | A user-friendly description of the postcondition in plain text. It can be the empty string. |
 | `Source` | `ConditionSource` | Where the postcondition comes from. See the [Condition Source Description](#condition-source-description) section. |
 
 Note: `Condition` is validated by a C# compiler; that validation, or how the expression refers to the returned value, is outside the scope of this document. The empty string, though, is invalid.
 
 Note: a `Postcondition` object whose `Source` is `ConditionSource.Inferred` is valid, but does not occur in practice.
+
+### Member Contract Description
+
+Class name: `MemberContract`.
+
+A `MemberContract` object is the contract of a method, or of one accessor of a property.
+
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
+| `Preconditions` | Collection of `Precondition` items | The list of the method or accessor preconditions. It can be empty. |
+| `Postconditions` | Collection of `Postcondition` items | The list of the method or accessor postconditions. It can be empty. |
+| `Exceptions` | Collection of `FullTypeName` items | The list of exceptions the method or accessor can throw, other than through its preconditions. It can contain exceptions that are also listed in `Preconditions`. It can be empty, and it is not necessarily exhaustive. |
+| `NoThrow` | `Boolean` | `true` if the method or accessor is known not to throw exceptions other than those associated with preconditions; otherwise `false`. |
+
+Note: If `NoThrow` is `true` and `Exceptions` is not empty, the `MemberContract` object is invalid, but the data model does not check this. If `NoThrow` is `false`, the list of exceptions in the `Exceptions` member may be incomplete (the method or accessor could throw other exceptions).
 
 ### Method Contract Description
 
@@ -166,21 +191,41 @@ Class name: `MethodContract`.
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
 | `Signature` | `String` | The method signature, including its name and parameter types. See the [Method Signature](#method-signature) section. |
-| `InheritDoc` | `FullMethodName` | **This member can be null**. The full name of the method whose documentation is inherited. If `null`, nothing is inherited. If `FullMethodName.Empty`, the documentation is inherited from a method that is not named (see below). |
-| `Preconditions` | Collection of `Precondition` items | The list of the method's preconditions. It can be empty. |
-| `Postconditions` | Collection of `Postcondition` items | The list of the method's postconditions. It can be empty. |
-| `Exceptions` | Collection of `FullTypeName` items | The list of exceptions the method can throw, other than through its preconditions. It can contain exceptions that are also listed in `Preconditions`. It can be empty, and it is not necessarily exhaustive. |
-| `NoThrow` | `Boolean` | `true` if the method is known not to throw exceptions other than those associated with preconditions; otherwise `false`. |
+| `InheritDoc` | `FullMemberName` | **This member can be null**. The full name of the member whose documentation is inherited. If `null`, nothing is inherited. If `FullMemberName.Empty`, the documentation is inherited from a member that is not named (see below). |
+| `Contract` | `MemberContract` | The method contract. See the [Member Contract Description](#member-contract-description) section. |
 
-Note: If `NoThrow` is `true` and `Exceptions` is not empty, the `MethodContract` object is invalid, but the data model does not check this. If `NoThrow` is `false`, the list of exceptions in the `Exceptions` member may be incomplete (the method could throw other exceptions). If `InheritDoc` is not `null`, `NoThrow` is `false` (see below) and has no meaning of its own; the value is inherited.
+Note: If `InheritDoc` is not `null`, `Contract` is equal to `MemberContract.Empty`, and in particular `Contract.NoThrow` is `false` and has no meaning of its own: the contract is inherited. Otherwise, the `MethodContract` object is invalid, but the data model does not check this.
 
-Note: If `InheritDoc` is not `null` and any of `Preconditions`, `Postconditions` or `Exceptions` is not empty, or `NoThrow` is `true`, the `MethodContract` object is invalid, but the data model does not check this.
+Note: Because full type names are assumed to be unique across assemblies, the `FullMemberName` object is sufficient to uniquely specify a member.
 
-Note: Because full type names are assumed to be unique across assemblies, the `FullMethodName` object is sufficient to uniquely specify a method.
+Note: `InheritDoc` can be `FullMemberName.Empty`, which is equal to a `FullMemberName` object whose `Namespace`, `TypeName` and `Signature` members are all the empty string. This value means that the documentation is inherited, but the member it is inherited from is not named, as with an empty `<inheritdoc/>` element in C# documentation comments. In JSON, it is represented by an object with these three members set to the empty string, or by an empty object. Code that uses the data model must find the inherited member itself, for example in the base class or in an implemented interface. Any other `FullMemberName` object with an empty member is invalid as a value of `InheritDoc`, and the data model does not check this.
 
-Note: `InheritDoc` can be `FullMethodName.Empty`, which is equal to a `FullMethodName` object whose `Namespace`, `TypeName` and `Signature` members are all the empty string. This value means that the documentation is inherited, but the method it is inherited from is not named, as with an empty `<inheritdoc/>` element in C# documentation comments. In JSON, it is represented by an object with these three members set to the empty string, or by an empty object. Code that uses the data model must find the inherited method itself, for example in the base class or in an implemented interface. Any other `FullMethodName` object with an empty member is invalid as a value of `InheritDoc`, and the data model does not check this.
+Note: How `InheritDoc` is resolved, and what happens in special cases such as an inheritance cycle or a member that is not named, are outside the scope of this document.
 
-Note: How `InheritDoc` is resolved, and what happens in special cases such as an inheritance cycle or a method that is not named, are outside the scope of this document.
+### Property Contract Description
+
+Class name: `PropertyContract`.
+
+In this section, "property" includes indexers.
+
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
+| `Signature` | `String` | The property signature, including its name and, for an indexer, its parameter types. See the [Property Signature](#property-signature) section. |
+| `InheritDoc` | `FullMemberName` | **This member can be null**. The full name of the member whose documentation is inherited. If `null`, nothing is inherited. If `FullMemberName.Empty`, the documentation is inherited from a member that is not named (see below). |
+| `GetterContract` | `MemberContract` | **This member can be null**. The contract of the `get` accessor. If `null`, there is no contract for the `get` accessor, whether the property has one or not. See the [Member Contract Description](#member-contract-description) section. |
+| `SetterContract` | `MemberContract` | **This member can be null**. The contract of the `set` or `init` accessor. If `null`, there is no contract for the `set` or `init` accessor, whether the property has one or not. See the [Member Contract Description](#member-contract-description) section. |
+
+Note: `GetterContract` and `SetterContract` do not state which accessors the property has. A documentation file does not give this information, so a contract obtained from one may have a contract for an accessor that the property does not have, such as a `SetterContract` for a property with only a `get` accessor. Such a contract is valid, and is never used, since code that uses the data model only looks for the contract of an accessor that exists.
+
+Note: A property contract has at least one accessor contract. If both `GetterContract` and `SetterContract` are `null`, the `PropertyContract` object is invalid, but the data model does not check this.
+
+Note: Whether the property has a `set` or an `init` accessor is not represented.
+
+Note: If `InheritDoc` is not `null`, each of `GetterContract` and `SetterContract` that is not `null` is equal to `MemberContract.Empty`, and in particular its `NoThrow` member is `false` and has no meaning of its own: the contract is inherited. Otherwise, the `PropertyContract` object is invalid, but the data model does not check this.
+
+Note: `InheritDoc` can be `FullMemberName.Empty`, with the same meaning and the same JSON representation as for the `InheritDoc` member of a `MethodContract` object (see the [Method Contract Description](#method-contract-description) section). Any other `FullMemberName` object with an empty member is invalid as a value of `InheritDoc`, and the data model does not check this.
+
+Note: How `InheritDoc` is resolved, and what happens in special cases such as an inheritance cycle or a member that is not named, are outside the scope of this document.
 
 ### Type Contract Description
 
@@ -189,7 +234,8 @@ Class name: `TypeContract`.
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
 | `Signature` | `String` | The declaring type signature, including its namespace and name. See the [Declaring Type Signature](#declaring-type-signature) section. |
-| `Methods` | Collection of `MethodContract` items | The list of methods in the declaring type. It can be empty (some types do not have methods). |
+| `Methods` | Collection of `MethodContract` items | The list of methods in the declaring type, including constructors, static constructors, finalizers and operators. It can be empty (some types do not have methods). |
+| `Properties` | Collection of `PropertyContract` items | The list of properties (and indexers) in the declaring type. It can be empty (some types do not have properties). |
 
 ### Namespace Contract Description
 
@@ -223,11 +269,11 @@ When a number of type parameters, or the index of a type parameter, is specified
 + A count is written with digits `0` to `9` only, without leading zeroes, is greater than zero and fits in a C# `int`.
 + An index follows the same rules, except that zero is allowed, written as the single digit `0`.
 
-An index that follows two backticks is less than the number of type parameters of the method.
+An index that follows two backticks is less than the number of type parameters of the method. Properties and indexers have no type parameters, so a property signature never contains an index that follows two backticks.
 
 An index that follows one backtick is less than the total number of type parameters of the declaring type and of all the types that contain it. These type parameters are numbered in a single sequence, starting with those of the outermost containing type, the type parameters of each type in the order of their declaration. For example, in the type `Outer<T>.Inner<U>`, `` `0`` is `T` and `` `1`` is `U`. In a type nested in `Outer<T>.Inner<U>` that declares no type parameters, these indexes are the same.
 
-Note: this total is the sum of the counts in the type name of the declaring type, as specified in the [Type Name](#type-name) section: the containing types that are not part of the type name are not generic. The type name of the declaring type is not part of a method signature, so a method signature that contains an index after a single backtick cannot be fully validated in isolation.
+Note: this total is the sum of the counts in the type name of the declaring type, as specified in the [Type Name](#type-name) section: the containing types that are not part of the type name are not generic. The type name of the declaring type is not part of a method or property signature, so a method or property signature that contains an index after a single backtick cannot be fully validated in isolation.
 
 ### Identifiers
 
@@ -323,11 +369,11 @@ A parameter is written as its type, as specified in the [Parameter Types](#param
 
 A parameter is passed by reference when it is declared with the `ref`, `ref readonly`, `out` or `in` modifier. The at sign is the same for all of them.
 
-Note: C# does not allow two overloads of a method to differ only by these modifiers, so the method signature still identifies a method. Code that needs to know which modifier a parameter is declared with must get this information from another source.
+Note: C# does not allow two overloads of a method or of an indexer to differ only by these modifiers, so the method or property signature still identifies a method or an indexer. Code that needs to know which modifier a parameter is declared with must get this information from another source.
 
 Note: the at sign can only appear at the end of a parameter, and at most once. It never appears in a type argument or before an array or pointer suffix, because only a parameter, not a type, can be passed by reference.
 
-Note: the `params` modifier is not part of the method signature. A `params` parameter is written according to its type, for example as an array.
+Note: the `params` modifier is not part of the method or property signature. A `params` parameter is written according to its type, for example as an array.
 
 #### Parameter Types
 
@@ -359,7 +405,7 @@ Note: these rules follow the format of the documentation IDs that the C# compile
 An explicit implementation name consists of the following parts, in order:
 + The name of the implemented interface, written in the encoding specified below.
 + A number sign (`#`).
-+ The identifier of the implemented method, a valid identifier as specified in the [Identifiers](#identifiers) section.
++ The identifier of the implemented method or property, a valid identifier as specified in the [Identifiers](#identifiers) section. For an indexer, this is its name as described in the [Property Signature](#property-signature) section.
 
 This encoding is the one the C# compiler uses in documentation IDs. It is close to C# source code, and differs from the one specified in the [Parameter Types](#parameter-types) section. A type is written as a base type followed by zero or more suffixes, and the base type is either:
 + A named type, written as its namespace qualified name and its type segments, as specified in the [Type Name](#type-name) section, with each dot replaced by a number sign (`#`). A type segment of a type that declares type parameters is not followed by a backtick and a count, but by a left curly bracket, a comma-separated list of the type arguments of these type parameters, each written in this encoding, and a right curly bracket. As in the [Type Name](#type-name) section, if there is more than one type segment, the first one is followed by type arguments.
@@ -383,11 +429,37 @@ Examples:
 | `IEquatable<(int, T)>` | `System#IEquatable{System#ValueTuple{System#Int32,T}}` |
 | `Ns.Host<string>.IInner<T>` | `Ns#Host{System#String}#IInner{T}` |
 
-Note: the type arguments of the interface are separated by commas, so an explicit implementation name can contain commas. They are always between curly brackets, which tells them apart from the commas that separate the parameters of the method.
+Note: the type arguments of the interface are separated by commas, so an explicit implementation name can contain commas. They are always between curly brackets, which tells them apart from the commas that separate the parameters of the method or indexer.
 
 Note: nullable reference types are written without a question mark: `IEquatable<string?>` is written `System#IEquatable{System#String}`.
 
 Note: when the source code uses the `nint` or `nuint` keyword in a type argument, the C# compiler writes it as is, for example `System#IEquatable{nint}`, rather than `System#IntPtr`. Since `nint` and `nuint` are valid identifiers, these names are accepted as if they were type parameters. As a result, the same interface can be written in two ways, depending on the source code. The data model does not check that a name is the name of a type parameter, and does not normalize these names.
+
+### Property Signature
+
+A property signature is a string that represents the name of a property and, for an indexer, its parameters and their types. It consists of the following parts, in order:
++ A property identifier part, which is one of:
+  * A valid identifier, as specified in the [Identifiers](#identifiers) section. For an indexer, this is the name the C# compiler gives it: `Item`, or the name given with the `System.Runtime.CompilerServices.IndexerNameAttribute` attribute.
+  * An explicit implementation name if the property is an explicit implementation of an interface property or indexer, as specified in the [Explicit Interface Implementations](#explicit-interface-implementations) section.
++ If the property is an indexer, a left parenthesis followed by a comma-separated list of the parameters, each written as specified in the [Parameters](#parameters) section, followed by a right parenthesis. An indexer always has at least one parameter, and a property that is not an indexer has none.
+
+Properties and indexers have no type parameters: a property signature is never followed by two backticks and a count, and a parameter type in a property signature never refers to a type parameter with two backticks.
+
+Note: the type of the property is not part of its signature. C# does not allow two properties, or two indexers with the same parameter types, to differ only by their type.
+
+Note: a property signature without parameters has the same format as the signature of a method without parameters. The context tells them apart: the `Signature` member of a `PropertyContract` object is a property signature, and the `Signature` member of a `MethodContract` object is a method signature. A `FullMemberName` object can contain either (see the [Full Member Name Description](#full-member-name-description) section).
+
+Examples:
+
+| C# declaration | Property signature |
+| -------------- | ------------------ |
+| `int Count { get; }` | `Count` |
+| `static string Default { get; set; }` | `Default` |
+| `string this[int index] { get; }` | `Item(System.Int32)` |
+| `[IndexerName("Chars")] char this[int index] { get; }` | `Chars(System.Int32)` |
+| `int this[T key, string[] path] { get; set; }` (in a type with a type parameter `T`) | ```Item(`0,System.String[])``` |
+| `int ICollection.Count { get; }` | `System#Collections#ICollection#Count` |
+| `object IList.this[int index] { get; set; }` | `System#Collections#IList#Item(System.Int32)` |
 
 ### Declaring Type Signature
 

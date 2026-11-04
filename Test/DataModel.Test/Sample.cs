@@ -9,6 +9,7 @@ internal static class Sample
     public const string PreconditionDescription = "The value is not null.";
     public const string PostconditionDescription = "The result is not negative.";
     public const string MethodSignature = "Parse(System.String)";
+    public const string PropertySignature = "Item(System.Int32)";
     public const string TypeSignature = "System.Int32";
     public const string AssemblyName = "System.Runtime";
 
@@ -31,7 +32,7 @@ internal static class Sample
     public static FullTypeName CreateFullTypeName(string typeName = "ArgumentException")
         => new("System", typeName);
 
-    public static FullMethodName CreateFullMethodName(string signature = "Parse(System.String)")
+    public static FullMemberName CreateFullMemberName(string signature = "Parse(System.String)")
         => new("System", "Int32", signature);
 
     public static Precondition CreatePrecondition(string condition = "value is not null")
@@ -40,11 +41,17 @@ internal static class Sample
     public static Postcondition CreatePostcondition(string condition = "result >= 0")
         => new(condition, PostconditionDescription, ConditionSource.Declared);
 
+    public static MemberContract CreateMemberContract(string condition = "value is not null")
+        => new([CreatePrecondition(condition)], [CreatePostcondition()], [CreateFullTypeName()], NoThrow: false);
+
     public static MethodContract CreateMethodContract(string signature = MethodSignature)
-        => new(signature, InheritDoc: null, [CreatePrecondition()], [CreatePostcondition()], [CreateFullTypeName()], NoThrow: false);
+        => new(signature, InheritDoc: null, CreateMemberContract());
+
+    public static PropertyContract CreatePropertyContract(string signature = PropertySignature)
+        => new(signature, InheritDoc: null, CreateMemberContract("index >= 0"), CreateMemberContract("value is not null"));
 
     public static TypeContract CreateTypeContract(string signature = TypeSignature)
-        => new(signature, [CreateMethodContract()]);
+        => new(signature, [CreateMethodContract()], [CreatePropertyContract()]);
 
     public static NamespaceContract CreateNamespaceContract(string @namespace = Namespace)
         => new(@namespace, [CreateTypeContract()]);

@@ -12,45 +12,54 @@ internal class TypeContractTest
     {
         const string Signature = "System.Collections.Generic.List`1";
         MethodContract Method = Sample.CreateMethodContract();
-        TypeContract Instance = new(Signature, [Method]);
+        PropertyContract Property = Sample.CreatePropertyContract();
+        TypeContract Instance = new(Signature, [Method], [Property]);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Signature, Is.EqualTo(Signature));
         Assert.That(Instance.Methods, Has.Length.EqualTo(1));
         Assert.That(Instance.Methods[0], Is.SameAs(Method));
+        Assert.That(Instance.Properties, Has.Length.EqualTo(1));
+        Assert.That(Instance.Properties[0], Is.SameAs(Property));
     }
 
     [Test]
     public void TestNoValidation()
     {
-        TypeContract Instance = new(string.Empty, []);
+        TypeContract Instance = new(string.Empty, [], []);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Signature, Is.Empty);
         Assert.That(Instance.Methods, Is.Empty);
+        Assert.That(Instance.Properties, Is.Empty);
     }
 
     [Test]
     public void TestDuplicates()
     {
         MethodContract Method = Sample.CreateMethodContract();
-        TypeContract Instance = new("System.Int32", [Method, Method]);
+        PropertyContract Property = Sample.CreatePropertyContract();
+        TypeContract Instance = new("System.Int32", [Method, Method], [Property, Property]);
 
+        using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Methods, Has.Length.EqualTo(2));
+        Assert.That(Instance.Properties, Has.Length.EqualTo(2));
     }
 
     [Test]
-    public void TestDefaultCollection()
+    public void TestDefaultCollections()
     {
-        TypeContract Instance = new("System.Int32", Methods: default);
+        TypeContract Instance = new("System.Int32", Methods: default, Properties: default);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Methods.IsDefault, Is.False);
         Assert.That(Instance.Methods, Is.Empty);
+        Assert.That(Instance.Properties.IsDefault, Is.False);
+        Assert.That(Instance.Properties, Is.Empty);
     }
 
     [Test]
-    public void TestDefaultCollectionInCopy()
+    public void TestDefaultMethodsInCopy()
     {
         TypeContract Copy = Sample.CreateTypeContract() with { Methods = default };
 
@@ -60,14 +69,27 @@ internal class TypeContractTest
     }
 
     [Test]
-    public void TestCollectionInCopy()
+    public void TestDefaultPropertiesInCopy()
+    {
+        TypeContract Copy = Sample.CreateTypeContract() with { Properties = default };
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Copy.Properties.IsDefault, Is.False);
+        Assert.That(Copy.Properties, Is.Empty);
+    }
+
+    [Test]
+    public void TestCollectionsInCopy()
     {
         MethodContract Method = Sample.CreateMethodContract("ToString");
-        TypeContract Copy = Sample.CreateTypeContract() with { Methods = [Method] };
+        PropertyContract Property = Sample.CreatePropertyContract("Count");
+        TypeContract Copy = Sample.CreateTypeContract() with { Methods = [Method], Properties = [Property] };
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Copy.Methods, Has.Length.EqualTo(1));
         Assert.That(Copy.Methods[0], Is.SameAs(Method));
+        Assert.That(Copy.Properties, Has.Length.EqualTo(1));
+        Assert.That(Copy.Properties[0], Is.SameAs(Property));
     }
 
     [Test]
@@ -82,8 +104,8 @@ internal class TypeContractTest
     [Test]
     public void TestEqualEmpty()
     {
-        TypeContract First = new("System.Int32", []);
-        TypeContract Second = new("System.Int32", []);
+        TypeContract First = new("System.Int32", [], []);
+        TypeContract Second = new("System.Int32", [], []);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(First, Is.EqualTo(Second));
@@ -100,7 +122,7 @@ internal class TypeContractTest
     }
 
     [Test]
-    public void TestHashCodeOfDifferentItems()
+    public void TestHashCodeOfDifferentMethods()
     {
         TypeContract Instance = Sample.CreateTypeContract() with { Methods = [Sample.CreateMethodContract("Parse(System.String)")] };
         TypeContract Other = Instance with { Methods = [Sample.CreateMethodContract("ToString")] };
@@ -109,18 +131,41 @@ internal class TypeContractTest
     }
 
     [Test]
-    public void TestNotEqual()
+    public void TestHashCodeOfDifferentProperties()
+    {
+        TypeContract Instance = Sample.CreateTypeContract() with { Properties = [Sample.CreatePropertyContract("Item(System.Int32)")] };
+        TypeContract Other = Instance with { Properties = [Sample.CreatePropertyContract("Count")] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
+    public void TestNotEqualMethods()
     {
         MethodContract First = Sample.CreateMethodContract("Parse(System.String)");
         MethodContract Second = Sample.CreateMethodContract("ToString");
-        TypeContract Instance = new("System.Int32", [First, Second]);
+        TypeContract Instance = new("System.Int32", [First, Second], []);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int64", [First, Second])));
-        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [First, First])));
-        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [Second, First])));
-        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [First])));
-        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int64", [First, Second], [])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [First, First], [])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [Second, First], [])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [First], [])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [], [])));
+    }
+
+    [Test]
+    public void TestNotEqualProperties()
+    {
+        PropertyContract First = Sample.CreatePropertyContract("Item(System.Int32)");
+        PropertyContract Second = Sample.CreatePropertyContract("Count");
+        TypeContract Instance = new("System.Int32", [], [First, Second]);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [], [First, First])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [], [Second, First])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [], [First])));
+        Assert.That(Instance, Is.Not.EqualTo(new TypeContract("System.Int32", [], [])));
     }
 
     [Test]
@@ -146,6 +191,7 @@ internal class TypeContractTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Copy.Signature, Is.EqualTo(OtherSignature));
         Assert.That(Copy.Methods, Is.EqualTo(Instance.Methods));
+        Assert.That(Copy.Properties, Is.EqualTo(Instance.Properties));
         Assert.That(Instance.Signature, Is.EqualTo(Sample.TypeSignature));
     }
 
@@ -153,13 +199,15 @@ internal class TypeContractTest
     public void TestDeserialize()
     {
         const string Signature = "System.Collections.Generic.List`1";
-        const string Json = $$"""{"Signature":"{{Signature}}","Methods":[{},{}]}""";
+        const string EmptyObject = "{}";
+        const string Json = $$"""{"Signature":"{{Signature}}","Methods":[{{EmptyObject}},{{EmptyObject}}],"Properties":[{{EmptyObject}},{{EmptyObject}},{{EmptyObject}}]}""";
 
         TypeContract Instance = Sample.Deserialize<TypeContract>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Signature, Is.EqualTo(Signature));
         Assert.That(Instance.Methods, Has.Length.EqualTo(2));
+        Assert.That(Instance.Properties, Has.Length.EqualTo(3));
     }
 
     [Test]
@@ -171,6 +219,8 @@ internal class TypeContractTest
         Assert.That(Instance.Signature, Is.Empty);
         Assert.That(Instance.Methods.IsDefault, Is.False);
         Assert.That(Instance.Methods, Is.Empty);
+        Assert.That(Instance.Properties.IsDefault, Is.False);
+        Assert.That(Instance.Properties, Is.Empty);
     }
 
     [Test]
@@ -185,15 +235,20 @@ internal class TypeContractTest
         Assert.That(Instance.Signature, Is.Empty);
         Assert.That(Instance.Methods.IsDefault, Is.False);
         Assert.That(Instance.Methods, Is.Empty);
+        Assert.That(Instance.Properties.IsDefault, Is.False);
+        Assert.That(Instance.Properties, Is.Empty);
     }
 
     [Test]
     public void TestDeserializeNullCollection()
     {
         const string Null = "null";
-        const string Json = $$"""{"Signature":"System.Int32","Methods":{{Null}}}""";
+        const string NullMethods = $$"""{"Signature":"System.Int32","Methods":{{Null}}}""";
+        const string NullProperties = $$"""{"Signature":"System.Int32","Properties":{{Null}}}""";
 
-        Assert.That(() => Sample.Deserialize<TypeContract>(Json), Throws.TypeOf<JsonException>());
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(() => Sample.Deserialize<TypeContract>(NullMethods), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.Deserialize<TypeContract>(NullProperties), Throws.TypeOf<JsonException>());
     }
 
     [Test]
@@ -205,6 +260,8 @@ internal class TypeContractTest
         Assert.That(Instance.Signature, Is.Empty);
         Assert.That(Instance.Methods.IsDefault, Is.False);
         Assert.That(Instance.Methods, Is.Empty);
+        Assert.That(Instance.Properties.IsDefault, Is.False);
+        Assert.That(Instance.Properties, Is.Empty);
         Assert.That(TypeContract.Empty, Is.SameAs(Instance));
     }
 

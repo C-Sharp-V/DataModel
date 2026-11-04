@@ -4,7 +4,7 @@ using System;
 using NUnit.Framework;
 
 [TestFixture]
-internal class FullMethodNameTest
+internal class FullMemberNameTest
 {
     [Test]
     public void TestMembers()
@@ -13,7 +13,22 @@ internal class FullMethodNameTest
         const string TypeName = "List`1";
         const string Signature = "Add(`0)";
 
-        FullMethodName Instance = new(Namespace, TypeName, Signature);
+        FullMemberName Instance = new(Namespace, TypeName, Signature);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
+        Assert.That(Instance.TypeName, Is.EqualTo(TypeName));
+        Assert.That(Instance.Signature, Is.EqualTo(Signature));
+    }
+
+    [Test]
+    public void TestPropertyMembers()
+    {
+        const string Namespace = "System.Collections.Generic";
+        const string TypeName = "List`1";
+        const string Signature = "Item(System.Int32)";
+
+        FullMemberName Instance = new(Namespace, TypeName, Signature);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
@@ -25,7 +40,7 @@ internal class FullMethodNameTest
     public void TestNoValidation()
     {
         const string Signature = "not a valid signature";
-        FullMethodName Instance = new(string.Empty, string.Empty, Signature);
+        FullMemberName Instance = new(string.Empty, string.Empty, Signature);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespace, Is.Empty);
@@ -36,8 +51,8 @@ internal class FullMethodNameTest
     [Test]
     public void TestEqual()
     {
-        FullMethodName First = new("System", "String", "Clone");
-        FullMethodName Second = new("System", "String", "Clone");
+        FullMemberName First = new("System", "String", "Clone");
+        FullMemberName Second = new("System", "String", "Clone");
 
         Assert.That(First, Is.EqualTo(Second));
     }
@@ -45,8 +60,8 @@ internal class FullMethodNameTest
     [Test]
     public void TestHashCode()
     {
-        FullMethodName First = new("System", "String", "Clone");
-        FullMethodName Second = new("System", "String", "Clone");
+        FullMemberName First = new("System", "String", "Clone");
+        FullMemberName Second = new("System", "String", "Clone");
 
         Assert.That(First.GetHashCode(), Is.EqualTo(Second.GetHashCode()));
     }
@@ -54,10 +69,10 @@ internal class FullMethodNameTest
     [Test]
     public void TestNotEqual()
     {
-        FullMethodName Instance = new("System", "String", "Clone");
-        FullMethodName OtherNamespace = new("System.Text", "String", "Clone");
-        FullMethodName OtherTypeName = new("System", "Int32", "Clone");
-        FullMethodName OtherSignature = new("System", "String", "#ctor");
+        FullMemberName Instance = new("System", "String", "Clone");
+        FullMemberName OtherNamespace = new("System.Text", "String", "Clone");
+        FullMemberName OtherTypeName = new("System", "Int32", "Clone");
+        FullMemberName OtherSignature = new("System", "String", "#ctor");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance, Is.Not.EqualTo(OtherNamespace));
@@ -68,10 +83,10 @@ internal class FullMethodNameTest
     [Test]
     public void TestNotEqualToNullOrOtherType()
     {
-        FullMethodName Instance = new("System", "String", "Clone");
+        FullMemberName Instance = new("System", "String", "Clone");
         object OtherType = new FullTypeName("System", "String");
         // NUnit does not call Equals when one side is null, so the method is called directly.
-        bool IsEqualToNull = Instance.Equals(Sample.CreateNull<FullMethodName>());
+        bool IsEqualToNull = Instance.Equals(Sample.CreateNull<FullMemberName>());
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance, Is.Not.EqualTo(OtherType));
@@ -86,11 +101,11 @@ internal class FullMethodNameTest
         const string Signature = "Clone";
         const string OtherSignature = "#ctor";
 
-        FullMethodName Instance = new(Namespace, TypeName, Signature);
-        FullMethodName Copy = Instance with { Signature = OtherSignature };
+        FullMemberName Instance = new(Namespace, TypeName, Signature);
+        FullMemberName Copy = Instance with { Signature = OtherSignature };
 
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Copy, Is.EqualTo(new FullMethodName(Namespace, TypeName, OtherSignature)));
+        Assert.That(Copy, Is.EqualTo(new FullMemberName(Namespace, TypeName, OtherSignature)));
         Assert.That(Instance.Signature, Is.EqualTo(Signature));
     }
 
@@ -102,7 +117,7 @@ internal class FullMethodNameTest
         const string Signature = "Parse(System.String)";
         const string Json = $$"""{"Namespace":"{{Namespace}}","TypeName":"{{TypeName}}","Signature":"{{Signature}}"}""";
 
-        FullMethodName Instance = Sample.Deserialize<FullMethodName>(Json);
+        FullMemberName Instance = Sample.Deserialize<FullMemberName>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespace, Is.EqualTo(Namespace));
@@ -113,7 +128,7 @@ internal class FullMethodNameTest
     [Test]
     public void TestDeserializeMissing()
     {
-        FullMethodName Instance = Sample.Deserialize<FullMethodName>("{}");
+        FullMemberName Instance = Sample.Deserialize<FullMemberName>("{}");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespace, Is.Empty);
@@ -127,7 +142,7 @@ internal class FullMethodNameTest
         const string Null = "null";
         const string Json = $$"""{"Namespace":{{Null}},"TypeName":{{Null}},"Signature":{{Null}}}""";
 
-        FullMethodName Instance = Sample.Deserialize<FullMethodName>(Json);
+        FullMemberName Instance = Sample.Deserialize<FullMemberName>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespace, Is.Empty);
@@ -138,20 +153,20 @@ internal class FullMethodNameTest
     [Test]
     public void TestEmpty()
     {
-        FullMethodName Instance = FullMethodName.Empty;
+        FullMemberName Instance = FullMemberName.Empty;
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Namespace, Is.Empty);
         Assert.That(Instance.TypeName, Is.Empty);
         Assert.That(Instance.Signature, Is.Empty);
-        Assert.That(FullMethodName.Empty, Is.SameAs(Instance));
+        Assert.That(FullMemberName.Empty, Is.SameAs(Instance));
     }
 
     [Test]
     public void TestEmptyEqualsDeserializedEmptyObject()
     {
-        FullMethodName Instance = Sample.Deserialize<FullMethodName>("{}");
+        FullMemberName Instance = Sample.Deserialize<FullMemberName>("{}");
 
-        Assert.That(FullMethodName.Empty, Is.EqualTo(Instance));
+        Assert.That(FullMemberName.Empty, Is.EqualTo(Instance));
     }
 }
