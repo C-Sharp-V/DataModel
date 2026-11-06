@@ -11,6 +11,9 @@ using System.Linq;
 /// <param name="Postconditions">The list of the method or accessor postconditions.</param>
 /// <param name="Exceptions">The list of exceptions the method or accessor can throw, other than through its preconditions. It can contain exceptions that are also listed in <paramref name="Preconditions"/>.</param>
 /// <param name="NoThrow"><see langword="true"/> if the method or accessor is known not to throw exceptions other than those associated with preconditions; otherwise, <see langword="false"/>.</param>
+/// <invariant condition="!Preconditions.IsDefault">The list of preconditions is never the default value.</invariant>
+/// <invariant condition="!Postconditions.IsDefault">The list of postconditions is never the default value.</invariant>
+/// <invariant condition="!Exceptions.IsDefault">The list of exceptions is never the default value.</invariant>
 public record MemberContract(ImmutableArray<Precondition> Preconditions,
                              ImmutableArray<Postcondition> Postconditions,
                              ImmutableArray<FullTypeName> Exceptions,

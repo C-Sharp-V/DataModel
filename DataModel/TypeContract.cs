@@ -12,6 +12,9 @@ using System.Linq;
 /// <param name="Invariants">The list of invariants in the declaring type.</param>
 /// <param name="Methods">The list of methods in the declaring type, including constructors, static constructors, finalizers and operators.</param>
 /// <param name="Properties">The list of properties and indexers in the declaring type.</param>
+/// <invariant condition="!Invariants.IsDefault">The list of invariants is never the default value.</invariant>
+/// <invariant condition="!Methods.IsDefault">The list of methods is never the default value.</invariant>
+/// <invariant condition="!Properties.IsDefault">The list of properties and indexers is never the default value.</invariant>
 [DebuggerDisplay("{Signature,nq}")]
 public record TypeContract(string Signature,
                            ImmutableArray<Invariant> Invariants,

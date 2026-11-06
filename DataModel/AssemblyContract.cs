@@ -12,6 +12,7 @@ using System.Linq;
 /// <param name="Name">The assembly name.</param>
 /// <param name="Version">The assembly version.</param>
 /// <param name="Namespaces">The list of namespaces in the assembly.</param>
+/// <invariant condition="!Namespaces.IsDefault">The list of namespaces is never the default value.</invariant>
 [DebuggerDisplay("{Name,nq} {Version,nq}")]
 public record AssemblyContract(string Hash, string Name, string Version, ImmutableArray<NamespaceContract> Namespaces)
 {

@@ -10,6 +10,7 @@ using System.Linq;
 /// </summary>
 /// <param name="Namespace">The namespace qualified name.</param>
 /// <param name="Types">The list of declaring types in the namespace.</param>
+/// <invariant condition="!Types.IsDefault">The list of declaring types is never the default value.</invariant>
 [DebuggerDisplay("{Namespace,nq}")]
 public record NamespaceContract(string Namespace, ImmutableArray<TypeContract> Types)
 {
