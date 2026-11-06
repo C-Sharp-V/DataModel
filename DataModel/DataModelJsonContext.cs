@@ -8,6 +8,7 @@ using System.Text.Json.Serialization;
 [JsonSerializable(typeof(AssemblyContract))]
 [JsonSerializable(typeof(FullMemberName))]
 [JsonSerializable(typeof(FullTypeName))]
+[JsonSerializable(typeof(Invariant))]
 [JsonSerializable(typeof(MemberContract))]
 [JsonSerializable(typeof(MethodContract))]
 [JsonSerializable(typeof(NamespaceContract))]

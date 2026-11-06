@@ -8,6 +8,7 @@ internal static class Sample
     public const string Namespace = "System";
     public const string PreconditionDescription = "The value is not null.";
     public const string PostconditionDescription = "The result is not negative.";
+    public const string InvariantDescription = "The count is not negative.";
     public const string MethodSignature = "Parse(System.String)";
     public const string PropertySignature = "Item(System.Int32)";
     public const string TypeSignature = "System.Int32";
@@ -41,6 +42,9 @@ internal static class Sample
     public static Postcondition CreatePostcondition(string condition = "result >= 0")
         => new(condition, PostconditionDescription, ConditionSource.Declared);
 
+    public static Invariant CreateInvariant(string condition = "Count >= 0")
+        => new(condition, InvariantDescription, ConditionSource.Declared);
+
     public static MemberContract CreateMemberContract(string condition = "value is not null")
         => new([CreatePrecondition(condition)], [CreatePostcondition()], [CreateFullTypeName()], NoThrow: false);
 
@@ -51,7 +55,7 @@ internal static class Sample
         => new(signature, InheritDoc: null, CreateMemberContract("index >= 0"), CreateMemberContract("value is not null"));
 
     public static TypeContract CreateTypeContract(string signature = TypeSignature)
-        => new(signature, [CreateMethodContract()], [CreatePropertyContract()]);
+        => new(signature, [CreateInvariant()], [CreateMethodContract()], [CreatePropertyContract()]);
 
     public static NamespaceContract CreateNamespaceContract(string @namespace = Namespace)
         => new(@namespace, [CreateTypeContract()]);

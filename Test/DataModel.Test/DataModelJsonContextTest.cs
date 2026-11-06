@@ -35,6 +35,7 @@ internal class DataModelJsonContextTest
         Assert.That(RoundTrip(Sample.CreateFullMemberName(), DataModelJsonContext.Default.FullMemberName), Is.EqualTo(Sample.CreateFullMemberName()));
         Assert.That(RoundTrip(Sample.CreatePrecondition(), DataModelJsonContext.Default.Precondition), Is.EqualTo(Sample.CreatePrecondition()));
         Assert.That(RoundTrip(Sample.CreatePostcondition(), DataModelJsonContext.Default.Postcondition), Is.EqualTo(Sample.CreatePostcondition()));
+        Assert.That(RoundTrip(Sample.CreateInvariant(), DataModelJsonContext.Default.Invariant), Is.EqualTo(Sample.CreateInvariant()));
         Assert.That(RoundTrip(Sample.CreateMemberContract(), DataModelJsonContext.Default.MemberContract), Is.EqualTo(Sample.CreateMemberContract()));
         Assert.That(RoundTrip(Sample.CreateMethodContract(), DataModelJsonContext.Default.MethodContract), Is.EqualTo(Sample.CreateMethodContract()));
         Assert.That(RoundTrip(InheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(InheritingMethod));
@@ -54,6 +55,7 @@ internal class DataModelJsonContextTest
         Assert.That(RoundTrip(FullMemberName.Empty, DataModelJsonContext.Default.FullMemberName), Is.EqualTo(FullMemberName.Empty));
         Assert.That(RoundTrip(Precondition.Empty, DataModelJsonContext.Default.Precondition), Is.EqualTo(Precondition.Empty));
         Assert.That(RoundTrip(Postcondition.Empty, DataModelJsonContext.Default.Postcondition), Is.EqualTo(Postcondition.Empty));
+        Assert.That(RoundTrip(Invariant.Empty, DataModelJsonContext.Default.Invariant), Is.EqualTo(Invariant.Empty));
         Assert.That(RoundTrip(MemberContract.Empty, DataModelJsonContext.Default.MemberContract), Is.EqualTo(MemberContract.Empty));
         Assert.That(RoundTrip(MethodContract.Empty, DataModelJsonContext.Default.MethodContract), Is.EqualTo(MethodContract.Empty));
         Assert.That(RoundTrip(PropertyContract.Empty, DataModelJsonContext.Default.PropertyContract), Is.EqualTo(PropertyContract.Empty));
@@ -162,12 +164,15 @@ internal class DataModelJsonContextTest
     {
         string PreconditionJson = JsonSerializer.Serialize(Sample.CreatePrecondition(), DataModelJsonContext.Default.Precondition);
         string PostconditionJson = JsonSerializer.Serialize(Sample.CreatePostcondition(), DataModelJsonContext.Default.Postcondition);
+        string InvariantJson = JsonSerializer.Serialize(Sample.CreateInvariant(), DataModelJsonContext.Default.Invariant);
         using JsonDocument PreconditionDocument = JsonDocument.Parse(PreconditionJson);
         using JsonDocument PostconditionDocument = JsonDocument.Parse(PostconditionJson);
+        using JsonDocument InvariantDocument = JsonDocument.Parse(InvariantJson);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(PreconditionDocument.RootElement.GetProperty(nameof(Precondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
         Assert.That(PostconditionDocument.RootElement.GetProperty(nameof(Postcondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
+        Assert.That(InvariantDocument.RootElement.GetProperty(nameof(Invariant.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
     }
 
     [Test]
@@ -187,6 +192,7 @@ internal class DataModelJsonContextTest
         const string Null = "null";
         const string NullNamespaces = $$"""{"Namespaces":{{Null}}}""";
         const string NullTypes = $$"""{"Types":{{Null}}}""";
+        const string NullInvariants = $$"""{"Invariants":{{Null}}}""";
         const string NullMethods = $$"""{"Methods":{{Null}}}""";
         const string NullProperties = $$"""{"Properties":{{Null}}}""";
         const string NullPreconditions = $$"""{"Preconditions":{{Null}}}""";
@@ -196,6 +202,7 @@ internal class DataModelJsonContextTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(() => Sample.DeserializeWithContext(NullNamespaces, DataModelJsonContext.Default.AssemblyContract), Throws.TypeOf<JsonException>());
         Assert.That(() => Sample.DeserializeWithContext(NullTypes, DataModelJsonContext.Default.NamespaceContract), Throws.TypeOf<JsonException>());
+        Assert.That(() => Sample.DeserializeWithContext(NullInvariants, DataModelJsonContext.Default.TypeContract), Throws.TypeOf<JsonException>());
         Assert.That(() => Sample.DeserializeWithContext(NullMethods, DataModelJsonContext.Default.TypeContract), Throws.TypeOf<JsonException>());
         Assert.That(() => Sample.DeserializeWithContext(NullProperties, DataModelJsonContext.Default.TypeContract), Throws.TypeOf<JsonException>());
         Assert.That(() => Sample.DeserializeWithContext(NullPreconditions, DataModelJsonContext.Default.MemberContract), Throws.TypeOf<JsonException>());

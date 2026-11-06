@@ -8,15 +8,15 @@
 
         <AssemblyName>CSharpV.DataModel</AssemblyName>
         <RootNamespace>CSharpV.Models</RootNamespace>
-        <Version>3.0.0</Version>
+        <Version>4.0.0</Version>
         <Authors>David Le Bansais</Authors>
         <Company>C-Sharp-V</Company>
         <Product />
         <Title>C#V DataModel</Title>
         <Description>The data model used in C#V components.</Description>
         <Copyright>Copyright © 2026 David Le Bansais</Copyright>
-        <AssemblyVersion>3.0.0.8</AssemblyVersion>
-        <FileVersion>3.0.0.8</FileVersion>
+        <AssemblyVersion>4.0.0.9</AssemblyVersion>
+        <FileVersion>4.0.0.9</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/DataModel</RepositoryUrl>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 

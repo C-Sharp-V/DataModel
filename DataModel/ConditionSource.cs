@@ -3,13 +3,13 @@ namespace CSharpV.Models;
 using System.Text.Json.Serialization;
 
 /// <summary>
-/// Specifies where a precondition or a postcondition comes from.
+/// Specifies where a precondition, a postcondition or an invariant comes from.
 /// </summary>
 [JsonConverter(typeof(ConditionSourceJsonConverter))]
 public enum ConditionSource
 {
     /// <summary>
-    /// The condition was written by hand, rather than obtained from the documentation of the method.
+    /// The condition was written by hand, rather than obtained from the documentation of the method, property or type.
     /// </summary>
     Manual = 0,
 

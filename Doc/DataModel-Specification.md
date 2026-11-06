@@ -73,7 +73,7 @@ Because empty strings are invalid in most members, `Empty` instances are invalid
 
 This specification does not cover every C# construct. Any construct that this data model cannot represent must be considered unsupported by the entire framework that uses it. How this is handled is outside the scope of this document.
 
-In particular, this data model covers classes, structs, records and interfaces, including nested ones, but only their methods and properties, not their events. It covers ordinary methods, constructors, static constructors, finalizers, operators including conversion operators, and explicit implementations of interface methods. It also covers properties, indexers, and explicit implementations of interface properties and indexers; their accessors are represented as part of the property, not as methods. Event accessors are not covered. Method and indexer parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) and [Property Signature](#property-signature) sections), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
+In particular, this data model covers classes, structs, records and interfaces, including nested ones, but only their invariants, methods and properties, not their events. It covers ordinary methods, constructors, static constructors, finalizers, operators including conversion operators, and explicit implementations of interface methods. It also covers properties, indexers, and explicit implementations of interface properties and indexers; their accessors are represented as part of the property, not as methods. Event accessors are not covered. Method and indexer parameters can be arrays, pointers, and parameters passed by reference (see the [Method Signature](#method-signature) and [Property Signature](#property-signature) sections), but parameters whose type is or contains a function pointer, such as `delegate*<int, void>` or `delegate*<void>[]`, are unsupported.
 
 Operators and finalizers are represented by the names that the C# compiler gives them, such as `op_Addition` or `Finalize`. The data model does not tell them apart from ordinary methods with the same name.
 
@@ -89,7 +89,7 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 3.0 of the data model. Future versions must update the version number as follows:
+This is the specification of version 4.0 of the data model. Future versions must update the version number as follows:
 + If classes or enums are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
 + If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Breaking changes to string formats count as a modification of a class.
 
@@ -106,6 +106,12 @@ Version 3.0 adds support for properties and indexers:
 + The property signature format is added, described in the [Property Signature](#property-signature) section, and explicit implementation names can name a property or an indexer.
 
 Note: `System.Text.Json` ignores JSON properties that do not match a member by default. As a result, deserializing a `MethodContract` object written in version 2.0 succeeds, but its preconditions, postconditions, exceptions and `NoThrow` value are lost: its `Contract` member is equal to `MemberContract.Empty`.
+
+Version 4.0 adds support for type invariants:
++ The `Invariant` class is added, described in the [Invariant Description](#invariant-description) section.
++ The `Invariants` member is added to the `TypeContract` class.
+
+Note: deserializing a `TypeContract` object written in version 3.0 succeeds, and its `Invariants` member is an empty collection. A component that uses version 3.0 ignores the `Invariants` property of a `TypeContract` object written in version 4.0, so the invariants are lost.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 
@@ -136,7 +142,7 @@ Enum name: `ConditionSource`.
 
 | Value | Number | Comment |
 | ----- | ------ | ------- |
-| `Manual` | 0 | The condition was written by hand, rather than obtained from the documentation of the method or property. |
+| `Manual` | 0 | The condition was written by hand, rather than obtained from the documentation of the method, property or type. |
 | `Declared` | 1 | The condition was converted from documentation in which the author states it explicitly, such as a dedicated documentation tag. |
 | `Inferred` | 2 | The condition was inferred from documentation that does not state it explicitly, such as the description of an exception the method or accessor throws. |
 
@@ -168,6 +174,18 @@ Class name: `Postcondition`.
 Note: `Condition` is validated by a C# compiler; that validation, or how the expression refers to the returned value, is outside the scope of this document. The empty string, though, is invalid.
 
 Note: a `Postcondition` object whose `Source` is `ConditionSource.Inferred` is valid, but does not occur in practice.
+
+### Invariant Description
+
+Class name: `Invariant`.
+
+| Member Name | Type | Comment |
+| ----------- | ---- | ------- |
+| `Condition` | `String` | The string representation of the C# boolean expression that is true for an instance of the declaring type after any of its constructors returns, and before and after each call to one of its public methods or accessors. |
+| `Description` | `String`  | A user-friendly description of the invariant in plain text. It can be the empty string. |
+| `Source` | `ConditionSource` | Where the invariant comes from. See the [Condition Source Description](#condition-source-description) section. |
+
+Note: `Condition` is validated by a C# compiler; that validation is outside the scope of this document. The empty string, though, is invalid.
 
 ### Member Contract Description
 
@@ -234,6 +252,7 @@ Class name: `TypeContract`.
 | Member Name | Type | Comment |
 | ----------- | ---- | ------- |
 | `Signature` | `String` | The declaring type signature, including its namespace and name. See the [Declaring Type Signature](#declaring-type-signature) section. |
+| `Invariants` | Collection of `Invariant` items | The list of invariants in the declaring type. It can be empty. |
 | `Methods` | Collection of `MethodContract` items | The list of methods in the declaring type, including constructors, static constructors, finalizers and operators. It can be empty (some types do not have methods). |
 | `Properties` | Collection of `PropertyContract` items | The list of properties (and indexers) in the declaring type. It can be empty (some types do not have properties). |
 
