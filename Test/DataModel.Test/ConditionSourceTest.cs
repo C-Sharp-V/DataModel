@@ -35,7 +35,7 @@ internal class ConditionSourceTest
     }
 
     private static JsonConverter<ConditionSource> GetConverter()
-        => JsonSerializerOptions.Default.GetConverter(typeof(ConditionSource)) is JsonConverter<ConditionSource> Converter
+        => DataModelJsonContext.Default.Options.GetConverter(typeof(ConditionSource)) is JsonConverter<ConditionSource> Converter
             ? Converter
             : throw new InvalidOperationException("The converter of ConditionSource is not found.");
 }

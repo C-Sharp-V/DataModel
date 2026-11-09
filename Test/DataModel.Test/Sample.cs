@@ -14,6 +14,9 @@ internal static class Sample
     public const string TypeSignature = "System.Int32";
     public const string AssemblyName = "System.Runtime";
 
+    // Reflection-based serialization gets the converter of ConditionSource only from the options of the context.
+    public static readonly JsonSerializerOptions ReflectionOptions = new(DataModelJsonContext.Default.Options) { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+
     // A null literal is reported by the analyzers, as dead code or as a null passed to a non-nullable parameter; a null of unknown origin is not.
     public static T CreateNull<T>()
         where T : class
@@ -24,7 +27,7 @@ internal static class Sample
 
     public static T Deserialize<T>(string json)
         where T : class
-        => JsonSerializer.Deserialize<T>(json) ?? throw new JsonException("The JSON text is the null literal.");
+        => JsonSerializer.Deserialize<T>(json, ReflectionOptions) ?? throw new JsonException("The JSON text is the null literal.");
 
     public static T DeserializeWithContext<T>(string json, JsonTypeInfo<T> typeInfo)
         where T : class

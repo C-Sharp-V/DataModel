@@ -109,6 +109,26 @@ internal class NamespaceContractTest
     }
 
     [Test]
+    public void TestHashCodeOfReorderedItems()
+    {
+        TypeContract First = Sample.CreateTypeContract("System.Int32");
+        TypeContract Second = Sample.CreateTypeContract("System.Int64");
+        NamespaceContract Instance = Sample.CreateNamespaceContract() with { Types = [First, Second] };
+        NamespaceContract Other = Instance with { Types = [Second, First] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
+    public void TestHashCodeOfEmptyAndNotEmpty()
+    {
+        NamespaceContract Instance = Sample.CreateNamespaceContract() with { Types = [] };
+        NamespaceContract Other = Instance with { Types = [Sample.CreateTypeContract()] };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
     public void TestNotEqual()
     {
         TypeContract First = Sample.CreateTypeContract("System.Int32");

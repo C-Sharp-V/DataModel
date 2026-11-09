@@ -13,13 +13,18 @@ internal static class SequenceHash
     /// </summary>
     /// <typeparam name="T">The type of items.</typeparam>
     /// <param name="items">The collection.</param>
+    /// <precondition condition="!items.IsDefault" cref="ArgumentException"><paramref name="items"/> is the default value of <see cref="ImmutableArray{T}"/>.</precondition>
     public static int Combine<T>(ImmutableArray<T> items)
     {
-        HashCode Hash = default;
+        // The records of the data model never hold a default array, so this check only states the precondition.
+        if (items.IsDefault)
+            throw new ArgumentException("The collection is the default value.", nameof(items));
+
+        int Hash = 0;
 
         foreach (T Item in items)
-            Hash.Add(Item);
+            Hash = HashCode.Combine(Hash, Item);
 
-        return Hash.ToHashCode();
+        return Hash;
     }
 }

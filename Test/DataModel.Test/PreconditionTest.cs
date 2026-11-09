@@ -170,7 +170,7 @@ internal class PreconditionTest
     [Test]
     public void TestSerializeSource()
     {
-        string Json = JsonSerializer.Serialize(Sample.CreatePrecondition());
+        string Json = JsonSerializer.Serialize(Sample.CreatePrecondition(), Sample.ReflectionOptions);
         using JsonDocument Document = JsonDocument.Parse(Json);
         JsonElement Source = Document.RootElement.GetProperty(nameof(Precondition.Source));
 
