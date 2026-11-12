@@ -10,13 +10,9 @@ C#V components (a documentation parser tool, an analyzer, a compiler, and more) 
 
 ## Architecture
 
-The data model is made of two .NET assemblies, shipped in the same package and targeting .NET 10 and .NET Standard 2.0:
-+ `CSharpV.DataModel` is the main assembly. It references `CSharpV.DataModel.Models` and contains the JSON serialization context described in the [JSON Serialization and Deserialization](#json-serialization-and-deserialization) section.
-+ `CSharpV.DataModel.Models` contains the classes and enums of the data model. It does not depend on `System.Text.Json`.
+The data model is a .NET assembly, `CSharpV.DataModel`, targeting .NET 10 and .NET Standard 2.0. The .NET Standard 2.0 target allows the assembly to be loaded by components that cannot reference a .NET 10 assembly, such as a Roslyn analyzer or source generator. Both targets expose the same public classes, enums and members, and behave as specified in this document.
 
-The .NET Standard 2.0 target allows the assemblies to be loaded by components that cannot reference a .NET 10 assembly, such as a Roslyn analyzer or source generator. Both targets expose the same public classes, enums and members, and behave as specified in this document.
-
-The `CSharpV.DataModel.Models` assembly contains a set of public classes representing data. Unless specified otherwise, all instances of these classes are immutable:
+The assembly contains a set of public classes representing data. Unless specified otherwise, all instances of these classes are immutable:
 + They are `record` types with a custom implementation of `Equals` that uses `SequenceEqual` to compare collections. The definition of how items are ordered in these collections is outside the scope of this document. Duplicates (items that are equal according to `Equals`) are allowed, and whether that makes the collection valid or invalid is decided case by case, which is outside the scope of this document.
 + A custom implementation of `GetHashCode` is also defined to match the implementation of `Equals`.
 + Collections use either `ImmutableArray<T>` or `ImmutableList<T>`, depending on implementation considerations such as performance. When `ImmutableArray<T>` is used, the collection is either `ImmutableArray<T>.Empty` or not empty, but never the `default` value for that type.
@@ -35,11 +31,11 @@ The same applies when different strings are expected to hold the same value (the
 
 An instance of any class of the data model can be obtained by deserializing a file in JSON format with the `System.Text.Json` deserializer.
 
-The `CSharpV.DataModel` assembly provides a public source-generated `JsonSerializerContext`, named `DataModelJsonContext` and placed in the `CSharpV.Models` namespace, that covers every class of the data model. It also declares the converters that some members require, so that code using the data model needs no custom converter. The rules of this section apply to serialization and deserialization with this context: with the `JsonTypeInfo` objects it provides, or with its `Options`. They also apply to reflection-based serialization and deserialization with a copy of these options whose `TypeInfoResolver` is a `DefaultJsonTypeInfoResolver`, since the copy keeps the converters of the context.
+The assembly also provides a public source-generated `JsonSerializerContext`, named `DataModelJsonContext` and placed in the `CSharpV.Models` namespace, that covers every class of the data model. Code that cannot use reflection-based serialization or deserialization, for instance because it is published with Native AOT, can use this context instead of declaring its own.
 
-Serializing an instance of a class of the data model in one of these ways produces JSON in the format described below, and deserializing that JSON produces an instance equal to the original one.
+When a member requires a custom converter, the data model declares it itself with an attribute on the type of the member, so that code using the data model needs no custom converter. The rules of this section apply in the same way whether serialization and deserialization use reflection, with any options, or this context.
 
-Note: the classes and enums of the data model carry no `System.Text.Json` attribute that names a converter. Reflection-based serialization with other options, such as the default ones, does not follow the rules of this section for enum members: an enum member is written as a JSON number, the name of its value is rejected, and the value `null` is invalid.
+Serializing an instance of a class of the data model, with or without this context, produces JSON in the format described below, and deserializing that JSON produces an instance equal to the original one.
 
 In the JSON file, an object represents an instance of a class and has one property per member of that class, with the name of the member. Static members, such as the `Empty` instances described below, are not represented. A collection is represented by a JSON array.
 
@@ -95,7 +91,7 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 5.0 of the data model. Future versions must update the version number as follows:
+This is the specification of version 6.0 of the data model. Future versions must update the version number as follows:
 + If classes or enums are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
 + If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Breaking changes to string formats count as a modification of a class.
 
@@ -124,6 +120,10 @@ Version 5.0 separates the JSON serialization code from the classes of the data m
 + The `ConditionSource` enum no longer names its converter with an attribute. The context declares it instead, so that reflection-based serialization and deserialization follow the rules of the [JSON Serialization and Deserialization](#json-serialization-and-deserialization) section only with the options of the context.
 
 Note: the JSON format is unchanged, and data written with version 4.0 is read the same way with the context.
+
+Version 6.0 moves the classes and enums back to the `CSharpV.DataModel` assembly, next to `DataModelJsonContext`, and removes the `CSharpV.DataModel.Models` assembly. Namespaces and members are unchanged. The `ConditionSource` enum names its converter with an attribute again, and the context no longer declares it, so that reflection-based serialization and deserialization follow the rules of the [JSON Serialization and Deserialization](#json-serialization-and-deserialization) section with any options, as in version 4.0.
+
+Note: the JSON format is unchanged, and data written with version 5.0 is read the same way.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 

@@ -134,7 +134,7 @@ internal class InvariantTest
     [Test]
     public void TestSerializeSource()
     {
-        string Json = JsonSerializer.Serialize(Sample.CreateInvariant(), Sample.ReflectionOptions);
+        string Json = JsonSerializer.Serialize(Sample.CreateInvariant());
         using JsonDocument Document = JsonDocument.Parse(Json);
         JsonElement Source = Document.RootElement.GetProperty(nameof(Invariant.Source));
 

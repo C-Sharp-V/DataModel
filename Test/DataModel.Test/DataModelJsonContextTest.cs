@@ -14,7 +14,7 @@ internal class DataModelJsonContextTest
     [Test]
     public void TestCoversAllClasses()
     {
-        List<Type> ClassList = [.. typeof(AssemblyContract).Assembly.GetExportedTypes()];
+        List<Type> ClassList = [.. typeof(DataModelJsonContext).Assembly.GetExportedTypes().Where(p => !p.IsAssignableTo(typeof(JsonSerializerContext)))];
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(ClassList, Is.Not.Empty);
@@ -24,28 +24,27 @@ internal class DataModelJsonContextTest
     }
 
     [Test]
-    public void TestSeparateAssembly()
+    public void TestSingleAssembly()
     {
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(typeof(DataModelJsonContext).Assembly, Is.Not.EqualTo(typeof(AssemblyContract).Assembly));
-        Assert.That(typeof(DataModelJsonContext).Assembly.GetExportedTypes(), Is.EqualTo([typeof(DataModelJsonContext)]));
-        Assert.That(typeof(AssemblyContract).Assembly.GetExportedTypes().Where(p => p.IsAssignableTo(typeof(JsonSerializerContext))), Is.Empty);
+        Assert.That(typeof(DataModelJsonContext).Assembly, Is.EqualTo(typeof(AssemblyContract).Assembly));
+        Assert.That(typeof(DataModelJsonContext).Assembly.GetExportedTypes().Where(p => p.IsAssignableTo(typeof(JsonSerializerContext))), Is.EqualTo([typeof(DataModelJsonContext)]));
     }
 
     [Test]
-    public void TestReflectionWithoutContext()
+    public void TestReflectionWithDefaultOptions()
     {
         const string Null = "null";
         const string NullSourceJson = $$"""{"Source":{{Null}}}""";
-        const string NamedSourceJson = $$"""{"Source":"{{nameof(ConditionSource.Declared)}}"}""";
+        const string NamedSourceJson = $$"""{"Source":"{{nameof(ConditionSource.Inferred)}}"}""";
 
-        string Json = JsonSerializer.Serialize(Sample.CreatePrecondition());
+        string Json = JsonSerializer.Serialize(Sample.CreatePrecondition(), JsonSerializerOptions.Default);
         using JsonDocument Document = JsonDocument.Parse(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Document.RootElement.GetProperty(nameof(Precondition.Source)).GetInt32(), Is.EqualTo((int)ConditionSource.Declared));
-        Assert.That(() => JsonSerializer.Deserialize<Precondition>(NullSourceJson), Throws.TypeOf<JsonException>());
-        Assert.That(() => JsonSerializer.Deserialize<Precondition>(NamedSourceJson), Throws.TypeOf<JsonException>());
+        Assert.That(Document.RootElement.GetProperty(nameof(Precondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
+        Assert.That(JsonSerializer.Deserialize<Precondition>(NullSourceJson, JsonSerializerOptions.Default)?.Source, Is.EqualTo(ConditionSource.Manual));
+        Assert.That(JsonSerializer.Deserialize<Precondition>(NamedSourceJson, JsonSerializerOptions.Default)?.Source, Is.EqualTo(ConditionSource.Inferred));
     }
 
     [Test]
@@ -109,8 +108,8 @@ internal class DataModelJsonContextTest
         MethodContract InheritingMethod = CreateInheritingMethodContract();
 
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(JsonSerializer.Serialize(Assembly, DataModelJsonContext.Default.AssemblyContract), Is.EqualTo(JsonSerializer.Serialize(Assembly, Sample.ReflectionOptions)));
-        Assert.That(JsonSerializer.Serialize(InheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(JsonSerializer.Serialize(InheritingMethod, Sample.ReflectionOptions)));
+        Assert.That(JsonSerializer.Serialize(Assembly, DataModelJsonContext.Default.AssemblyContract), Is.EqualTo(JsonSerializer.Serialize(Assembly)));
+        Assert.That(JsonSerializer.Serialize(InheritingMethod, DataModelJsonContext.Default.MethodContract), Is.EqualTo(JsonSerializer.Serialize(InheritingMethod)));
     }
 
     [Test]

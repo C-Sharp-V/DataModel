@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 /// <summary>
 /// Converts a <see cref="ConditionSource"/> value to or from the name of the value in JSON, and reads <see langword="null"/> as <see cref="ConditionSource.Manual"/>.
 /// </summary>
+/// <unverified>Only called by the System.Text.Json source generator or through reflection.</unverified>
 internal sealed class ConditionSourceJsonConverter : JsonConverter<ConditionSource>
 {
     #region Init

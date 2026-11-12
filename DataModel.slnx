@@ -5,9 +5,6 @@
   <Project Path="DataModel/DataModel.csproj">
     <Platform Project="x64" />
   </Project>
-  <Project Path="DataModel.Models/DataModel.Models.csproj">
-    <Platform Project="x64" />
-  </Project>
   <Project Path="Test/DataModel.Test/DataModel.Test.csproj">
     <Platform Project="x64" />
   </Project>

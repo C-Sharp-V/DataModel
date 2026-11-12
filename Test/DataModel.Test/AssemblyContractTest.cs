@@ -219,7 +219,7 @@ internal class AssemblyContractTest
     public void TestDeserializeTree()
     {
         AssemblyContract Instance = Sample.CreateAssemblyContract();
-        string Json = JsonSerializer.Serialize(Instance, Sample.ReflectionOptions);
+        string Json = JsonSerializer.Serialize(Instance);
         AssemblyContract Copy = Sample.Deserialize<AssemblyContract>(Json);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -257,7 +257,7 @@ internal class AssemblyContractTest
     public void TestDeserializeTreeWithContext()
     {
         AssemblyContract Instance = Sample.CreateAssemblyContract();
-        string Json = JsonSerializer.Serialize(Instance, Sample.ReflectionOptions);
+        string Json = JsonSerializer.Serialize(Instance);
         AssemblyContract Copy = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.AssemblyContract);
 
         Assert.That(Copy, Is.EqualTo(Instance));

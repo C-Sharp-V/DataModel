@@ -134,7 +134,7 @@ internal class PostconditionTest
     [Test]
     public void TestSerializeSource()
     {
-        string Json = JsonSerializer.Serialize(Sample.CreatePostcondition(), Sample.ReflectionOptions);
+        string Json = JsonSerializer.Serialize(Sample.CreatePostcondition());
         using JsonDocument Document = JsonDocument.Parse(Json);
         JsonElement Source = Document.RootElement.GetProperty(nameof(Postcondition.Source));
 

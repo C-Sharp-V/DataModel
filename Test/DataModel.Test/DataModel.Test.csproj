@@ -51,7 +51,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\..\DataModel\DataModel.csproj" />
-        <ProjectReference Include="..\..\DataModel.Models\DataModel.Models.csproj" />
     </ItemGroup>
 
 </Project>

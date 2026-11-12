@@ -5,7 +5,6 @@ using System.Text.Json.Serialization;
 /// <summary>
 /// Provides source-generated JSON serialization metadata for every class of the data model.
 /// </summary>
-[JsonSourceGenerationOptions(Converters = [typeof(ConditionSourceJsonConverter)])]
 [JsonSerializable(typeof(AssemblyContract))]
 [JsonSerializable(typeof(FullMemberName))]
 [JsonSerializable(typeof(FullTypeName))]
