@@ -164,9 +164,9 @@ internal class DataModelJsonContextTest
         const string PropertyJson = $$"""{"Signature":{{Null}},"InheritDoc":{{Null}},"GetterContract":{{Null}},"SetterContract":{{Null}}}""";
         const string PreconditionJson = $$"""{"Condition":{{Null}},"Exception":{{Null}},"Description":{{Null}},"Source":{{Null}}}""";
 
-        MethodContract Method = Sample.DeserializeWithContext(MethodJson, DataModelJsonContext.Default.MethodContract);
-        PropertyContract Property = Sample.DeserializeWithContext(PropertyJson, DataModelJsonContext.Default.PropertyContract);
-        Precondition Precondition = Sample.DeserializeWithContext(PreconditionJson, DataModelJsonContext.Default.Precondition);
+        MethodContract Method = JsonSerializer.Deserialize(MethodJson, DataModelJsonContext.Default.MethodContract) ?? throw new JsonException("The JSON text is the null literal.");
+        PropertyContract Property = JsonSerializer.Deserialize(PropertyJson, DataModelJsonContext.Default.PropertyContract) ?? throw new JsonException("The JSON text is the null literal.");
+        Precondition Precondition = JsonSerializer.Deserialize(PreconditionJson, DataModelJsonContext.Default.Precondition) ?? throw new JsonException("The JSON text is the null literal.");
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Method.Signature, Is.Empty);
@@ -205,7 +205,7 @@ internal class DataModelJsonContextTest
         const string EmptyObject = "{}";
         const string Json = $$"""{"InheritDoc":{{EmptyObject}}}""";
 
-        MethodContract Method = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.MethodContract);
+        MethodContract Method = JsonSerializer.Deserialize(Json, DataModelJsonContext.Default.MethodContract) ?? throw new JsonException("The JSON text is the null literal.");
 
         Assert.That(Method.InheritDoc, Is.EqualTo(FullMemberName.Empty));
     }

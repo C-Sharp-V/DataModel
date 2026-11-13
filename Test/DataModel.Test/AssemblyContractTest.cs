@@ -233,7 +233,7 @@ internal class AssemblyContractTest
         const string EmptyObject = "{}";
         const string Json = $$$"""{"Namespaces":[{"Types":[{"Methods":[{"Contract":{"Preconditions":[{{{EmptyObject}}}],"Postconditions":[{{{EmptyObject}}}],"Exceptions":[{{{EmptyObject}}}]}}],"Properties":[{"GetterContract":{{{EmptyObject}}}}]}]}]}""";
 
-        AssemblyContract Instance = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.AssemblyContract);
+        AssemblyContract Instance = JsonSerializer.Deserialize(Json, DataModelJsonContext.Default.AssemblyContract) ?? throw new JsonException("The JSON text is the null literal.");
         MethodContract Method = Instance.Namespaces[0].Types[0].Methods[0];
         PropertyContract Property = Instance.Namespaces[0].Types[0].Properties[0];
 
@@ -258,7 +258,7 @@ internal class AssemblyContractTest
     {
         AssemblyContract Instance = Sample.CreateAssemblyContract();
         string Json = JsonSerializer.Serialize(Instance);
-        AssemblyContract Copy = Sample.DeserializeWithContext(Json, DataModelJsonContext.Default.AssemblyContract);
+        AssemblyContract Copy = JsonSerializer.Deserialize(Json, DataModelJsonContext.Default.AssemblyContract) ?? throw new JsonException("The JSON text is the null literal.");
 
         Assert.That(Copy, Is.EqualTo(Instance));
     }
