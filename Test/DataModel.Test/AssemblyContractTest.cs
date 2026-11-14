@@ -247,7 +247,7 @@ internal class AssemblyContractTest
         Assert.That(Method.Contract.Preconditions[0].Exception, Is.EqualTo(new FullTypeName(string.Empty, string.Empty)));
         Assert.That(Method.Contract.Postconditions[0].Condition, Is.Empty);
         Assert.That(Method.Contract.Exceptions[0].TypeName, Is.Empty);
-        Assert.That(Method.Contract.NoThrow, Is.False);
+        Assert.That(Method.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.Unspecified));
         Assert.That(Property.Signature, Is.Empty);
         Assert.That(Property.GetterContract, Is.EqualTo(MemberContract.Empty));
         Assert.That(Property.SetterContract, Is.Null);

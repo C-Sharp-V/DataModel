@@ -91,7 +91,7 @@ This data model assumes that a namespace and a type name together identify a typ
 
 ### Versioning
 
-This is the specification of version 6.0 of the data model. Future versions must update the version number as follows:
+This is the specification of version 7.0 of the data model. Future versions must update the version number as follows:
 + If classes or enums are added, static members are added to existing classes, or string formats are changed in a non-breaking way, only the minor version number is incremented. Static members are not part of the JSON format, so adding them does not change how data is exchanged.
 + If existing classes are otherwise modified or removed, the major version number is incremented and the minor version number is reset to zero. Changes to comments do not count. Breaking changes to string formats count as a modification of a class.
 
@@ -124,6 +124,13 @@ Note: the JSON format is unchanged, and data written with version 4.0 is read th
 Version 6.0 moves the classes and enums back to the `CSharpV.DataModel` assembly, next to `DataModelJsonContext`, and removes the `CSharpV.DataModel.Models` assembly. Namespaces and members are unchanged. The `ConditionSource` enum names its converter with an attribute again, and the context no longer declares it, so that reflection-based serialization and deserialization follow the rules of the [JSON Serialization and Deserialization](#json-serialization-and-deserialization) section with any options, as in version 4.0.
 
 Note: the JSON format is unchanged, and data written with version 5.0 is read the same way.
+
+Version 7.0 supports a member that inherits its documentation and adds to it, for example an override that documents the exceptions it throws:
++ The `ThrowBehavior` enum is added, described in the [Throw Behavior Description](#throw-behavior-description) section.
++ The `NoThrow` member of the `MemberContract` class is replaced by the `ThrowBehavior` member. `NoThrow` set to `true` becomes `ThrowBehavior.NoThrow`, and `false` becomes `ThrowBehavior.Unspecified` or `ThrowBehavior.MayThrow`.
++ A `MethodContract` or `PropertyContract` object whose `InheritDoc` member is not `null` can have a non-empty contract, which completes the inherited contract, as described in the [Inherited Contracts](#inherited-contracts) section. In version 6.0, such a contract was always empty.
+
+Note: deserializing a `MemberContract` object written in version 6.0 succeeds, but its `NoThrow` value is lost: its `ThrowBehavior` member is `ThrowBehavior.Unspecified`. A component that uses version 6.0 ignores the `ThrowBehavior` property of a `MemberContract` object written in version 7.0, so its `NoThrow` member is `false`.
 
 It is up to assemblies using the data model to store the version they used along with data, and to specify which version is used during data exchange.
 
@@ -159,6 +166,18 @@ Enum name: `ConditionSource`.
 | `Inferred` | 2 | The condition was inferred from documentation that does not state it explicitly, such as the description of an exception the method or accessor throws. |
 
 Note: how sources of conditions are found in documentation, and how code that uses the data model treats conditions according to their source, are outside the scope of this document.
+
+### Throw Behavior Description
+
+Enum name: `ThrowBehavior`.
+
+| Value | Number | Comment |
+| ----- | ------ | ------- |
+| `Unspecified` | 0 | The contract does not state whether the method or accessor throws exceptions other than those associated with preconditions. If the method or property inherits its documentation, the behavior of the inherited contract applies. Otherwise, the method or accessor may throw other exceptions. |
+| `NoThrow` | 1 | The method or accessor is known not to throw exceptions other than those associated with preconditions. |
+| `MayThrow` | 2 | The method or accessor is stated to throw, or may throw, exceptions other than those associated with preconditions. |
+
+Note: for a method or a property that does not inherit its documentation, `Unspecified` and `MayThrow` have the same meaning. They differ only for one that inherits its documentation, as described in the [Inherited Contracts](#inherited-contracts) section.
 
 ### Precondition Description
 
@@ -210,9 +229,9 @@ A `MemberContract` object is the contract of a method, or of one accessor of a p
 | `Preconditions` | Collection of `Precondition` items | The list of the method or accessor preconditions. It can be empty. |
 | `Postconditions` | Collection of `Postcondition` items | The list of the method or accessor postconditions. It can be empty. |
 | `Exceptions` | Collection of `FullTypeName` items | The list of exceptions the method or accessor can throw, other than through its preconditions. It can contain exceptions that are also listed in `Preconditions`. It can be empty, and it is not necessarily exhaustive. |
-| `NoThrow` | `Boolean` | `true` if the method or accessor is known not to throw exceptions other than those associated with preconditions; otherwise `false`. |
+| `ThrowBehavior` | `ThrowBehavior` | Whether the method or accessor can throw exceptions other than those associated with preconditions. See the [Throw Behavior Description](#throw-behavior-description) section. |
 
-Note: If `NoThrow` is `true` and `Exceptions` is not empty, the `MemberContract` object is invalid, but the data model does not check this. If `NoThrow` is `false`, the list of exceptions in the `Exceptions` member may be incomplete (the method or accessor could throw other exceptions).
+Note: If `ThrowBehavior` is `ThrowBehavior.NoThrow` and `Exceptions` is not empty, the `MemberContract` object is invalid, but the data model does not check this. Otherwise, the list of exceptions in the `Exceptions` member may be incomplete (the method or accessor could throw other exceptions).
 
 ### Method Contract Description
 
@@ -224,7 +243,7 @@ Class name: `MethodContract`.
 | `InheritDoc` | `FullMemberName` | **This member can be null**. The full name of the member whose documentation is inherited. If `null`, nothing is inherited. If `FullMemberName.Empty`, the documentation is inherited from a member that is not named (see below). |
 | `Contract` | `MemberContract` | The method contract. See the [Member Contract Description](#member-contract-description) section. |
 
-Note: If `InheritDoc` is not `null`, `Contract` is equal to `MemberContract.Empty`, and in particular `Contract.NoThrow` is `false` and has no meaning of its own: the contract is inherited. Otherwise, the `MethodContract` object is invalid, but the data model does not check this.
+Note: If `InheritDoc` is not `null`, `Contract` completes the inherited contract, as described in the [Inherited Contracts](#inherited-contracts) section. It is equal to `MemberContract.Empty` if the method adds nothing to it.
 
 Note: Because full type names are assumed to be unique across assemblies, the `FullMemberName` object is sufficient to uniquely specify a member.
 
@@ -251,11 +270,39 @@ Note: A property contract has at least one accessor contract. If both `GetterCon
 
 Note: Whether the property has a `set` or an `init` accessor is not represented.
 
-Note: If `InheritDoc` is not `null`, each of `GetterContract` and `SetterContract` that is not `null` is equal to `MemberContract.Empty`, and in particular its `NoThrow` member is `false` and has no meaning of its own: the contract is inherited. Otherwise, the `PropertyContract` object is invalid, but the data model does not check this.
+Note: If `InheritDoc` is not `null`, each of `GetterContract` and `SetterContract` that is not `null` completes the contract of the same accessor in the inherited contract, as described in the [Inherited Contracts](#inherited-contracts) section. It is equal to `MemberContract.Empty` if the property adds nothing to it.
 
 Note: `InheritDoc` can be `FullMemberName.Empty`, with the same meaning and the same JSON representation as for the `InheritDoc` member of a `MethodContract` object (see the [Method Contract Description](#method-contract-description) section). Any other `FullMemberName` object with an empty member is invalid as a value of `InheritDoc`, and the data model does not check this.
 
 Note: How `InheritDoc` is resolved, and what happens in special cases such as an inheritance cycle or a member that is not named, are outside the scope of this document.
+
+### Inherited Contracts
+
+A method or a property whose `InheritDoc` member is not `null` inherits the contract of another member, the *inherited member*, and its own contract completes it. Its *effective contract* is obtained from the effective contract of the inherited member, called the *inherited contract*, and from its own contract, called the *local contract*. For a property, this applies to each accessor separately: the inherited contract of the `get` accessor is the effective contract of the `get` accessor of the inherited member, and the local contract is the `GetterContract` of the property, and the same applies to the `set` or `init` accessor with `SetterContract`.
+
+The effective contract is the `MemberContract` object whose members are:
++ `Preconditions`: the preconditions of the local contract if it has at least one, and the preconditions of the inherited contract otherwise.
++ `Postconditions`: the postconditions of the inherited contract, followed by those of the local contract.
++ `Exceptions`: the exceptions of the inherited contract, followed by those of the local contract.
++ `ThrowBehavior`: the `ThrowBehavior` of the local contract if it is not `ThrowBehavior.Unspecified`, and the `ThrowBehavior` of the inherited contract otherwise.
+
+A missing local contract, such as a `null` accessor contract, is handled as `MemberContract.Empty`. A missing inherited contract, such as an inherited member that has no contract, is handled as `MemberContract.Empty` as well. As a result, a member whose local contract is `MemberContract.Empty` has the inherited contract as its effective contract.
+
+The effective contract of a member whose `InheritDoc` member is `null` is its own contract, and `ThrowBehavior.Unspecified` then has the same meaning as `ThrowBehavior.MayThrow`.
+
+Note: the effective contract is calculated by code that uses the data model. This section states the rules of the calculation, and the data model does not enforce them.
+
+Note: the effective contract is invalid if its `ThrowBehavior` member is `ThrowBehavior.NoThrow` and its `Exceptions` member is not empty, as described in the [Member Contract Description](#member-contract-description) section. This happens when the inherited contract is `ThrowBehavior.NoThrow` and the local contract has exceptions but a `ThrowBehavior` member equal to `ThrowBehavior.Unspecified`, or when the local contract is `ThrowBehavior.NoThrow` and the inherited contract has exceptions. Such a combination of an inherited and a local contract is invalid, but the data model does not check this.
+
+Note: the conditions of each contract refer to the parameters with the names of the member that states them. A member can give its parameters names that differ from those of the inherited member, such as an override that renames a parameter. Code that combines the contracts must match parameters by position, not by name.
+
+Note: preconditions are replaced rather than combined, so that a member can relax the preconditions of the inherited member, as an override is allowed to. A member that keeps some inherited preconditions and changes others states all of them in its local contract, and a member that changes none states none, which is the common case. Postconditions are combined, since a member can only make them stronger.
+
+Note: in principle, a member should not make the preconditions stricter than those of the inherited member. A client that calls the inherited member, such as an abstract method, only knows its contract: if that contract has no precondition that rejects a `null` argument, the client can pass `null`, and every implementation must accept it, either by handling it or by throwing an exception that is not the exception of a precondition. A precondition that every implementation needs must be stated on the inherited member itself, for example with an `<exception cref="ArgumentNullException">` tag in the documentation of the abstract method. In practice, many abstract and interface members don't document it, and their implementations state the precondition in their own documentation instead, as in `JsonConverter<T>.Read`. The data model represents such a contract as it is documented: the local preconditions replace the inherited ones, and the effective contract is that of the member actually called, without checking that it is consistent with the inherited one.
+
+Note: a local contract without preconditions cannot state that the member has none, since the inherited preconditions then apply. A member that removes all of them states a single precondition that always holds, such as one whose `Condition` member is `true`. In documentation comments, this is written `<precondition cref="ArgumentException" condition="true">Erase all inherited preconditions.</precondition>`. Its exception is never thrown, but code that uses the data model and lists the exceptions of the preconditions, without evaluating their conditions, includes it.
+
+Note: How the inherited member is found, and what happens in special cases such as an inheritance cycle or a member that is not named, are outside the scope of this document.
 
 ### Type Contract Description
 

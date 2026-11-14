@@ -69,7 +69,7 @@ internal class PropertyContractTest
     public void TestNoValidation()
     {
         FullMemberName InheritDoc = Sample.CreateFullMemberName("Count");
-        MemberContract Contract = Sample.CreateMemberContract() with { NoThrow = true };
+        MemberContract Contract = Sample.CreateMemberContract() with { ThrowBehavior = ThrowBehavior.NoThrow };
         PropertyContract NoAccessor = new(string.Empty, InheritDoc: null, GetterContract: null, SetterContract: null);
         PropertyContract InheritDocWithContent = new("Count", InheritDoc, Contract, Contract);
 
@@ -169,7 +169,7 @@ internal class PropertyContractTest
             {
                 "Signature": "{{Signature}}",
                 "InheritDoc": { "Namespace": "{{Namespace}}", "TypeName": "{{TypeName}}", "Signature": "{{Signature}}" },
-                "GetterContract": { "Preconditions": [{{EmptyObject}}], "NoThrow": true },
+                "GetterContract": { "Preconditions": [{{EmptyObject}}], "ThrowBehavior": "NoThrow" },
                 "SetterContract": { "Exceptions": [{{EmptyObject}}, {{EmptyObject}}] }
             }
             """;
@@ -179,8 +179,8 @@ internal class PropertyContractTest
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Signature, Is.EqualTo(Signature));
         Assert.That(Instance.InheritDoc, Is.EqualTo(new FullMemberName(Namespace, TypeName, Signature)));
-        Assert.That(Instance.GetterContract, Is.EqualTo(new MemberContract([Precondition.Empty], [], [], NoThrow: true)));
-        Assert.That(Instance.SetterContract, Is.EqualTo(new MemberContract([], [], [FullTypeName.Empty, FullTypeName.Empty], NoThrow: false)));
+        Assert.That(Instance.GetterContract, Is.EqualTo(new MemberContract([Precondition.Empty], [], [], ThrowBehavior.NoThrow)));
+        Assert.That(Instance.SetterContract, Is.EqualTo(new MemberContract([], [], [FullTypeName.Empty, FullTypeName.Empty], ThrowBehavior.Unspecified)));
     }
 
     [Test]

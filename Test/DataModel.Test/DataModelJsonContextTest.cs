@@ -131,7 +131,7 @@ internal class DataModelJsonContextTest
         Assert.That(ContractPropertyNameList, Is.EquivalentTo([nameof(MemberContract.Preconditions),
                                                                nameof(MemberContract.Postconditions),
                                                                nameof(MemberContract.Exceptions),
-                                                               nameof(MemberContract.NoThrow)]));
+                                                               nameof(MemberContract.ThrowBehavior)]));
         Assert.That(Contract.GetProperty(nameof(MemberContract.Preconditions)).ValueKind, Is.EqualTo(JsonValueKind.Array));
         Assert.That(Contract.GetProperty(nameof(MemberContract.Postconditions)).ValueKind, Is.EqualTo(JsonValueKind.Array));
         Assert.That(Contract.GetProperty(nameof(MemberContract.Exceptions)).ValueKind, Is.EqualTo(JsonValueKind.Array));
@@ -197,6 +197,22 @@ internal class DataModelJsonContextTest
         Assert.That(PreconditionDocument.RootElement.GetProperty(nameof(Precondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
         Assert.That(PostconditionDocument.RootElement.GetProperty(nameof(Postcondition.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
         Assert.That(InvariantDocument.RootElement.GetProperty(nameof(Invariant.Source)).GetString(), Is.EqualTo(nameof(ConditionSource.Declared)));
+    }
+
+    [Test]
+    public void TestThrowBehavior()
+    {
+        const string Null = "null";
+        const string NullJson = $$"""{"ThrowBehavior":{{Null}}}""";
+        const string NamedJson = $$"""{"ThrowBehavior":"{{nameof(ThrowBehavior.NoThrow)}}"}""";
+
+        string Json = JsonSerializer.Serialize(Sample.CreateMemberContract(), DataModelJsonContext.Default.MemberContract);
+        using JsonDocument Document = JsonDocument.Parse(Json);
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(Document.RootElement.GetProperty(nameof(MemberContract.ThrowBehavior)).GetString(), Is.EqualTo(nameof(ThrowBehavior.MayThrow)));
+        Assert.That(JsonSerializer.Deserialize(NullJson, DataModelJsonContext.Default.MemberContract)?.ThrowBehavior, Is.EqualTo(ThrowBehavior.Unspecified));
+        Assert.That(JsonSerializer.Deserialize(NamedJson, DataModelJsonContext.Default.MemberContract)?.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [Test]

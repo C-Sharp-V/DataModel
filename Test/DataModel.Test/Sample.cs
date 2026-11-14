@@ -42,7 +42,7 @@ internal static class Sample
         => new(condition, InvariantDescription, ConditionSource.Declared);
 
     public static MemberContract CreateMemberContract(string condition = "value is not null")
-        => new([CreatePrecondition(condition)], [CreatePostcondition()], [CreateFullTypeName()], NoThrow: false);
+        => new([CreatePrecondition(condition)], [CreatePostcondition()], [CreateFullTypeName()], ThrowBehavior.MayThrow);
 
     public static MethodContract CreateMethodContract(string signature = MethodSignature)
         => new(signature, InheritDoc: null, CreateMemberContract());

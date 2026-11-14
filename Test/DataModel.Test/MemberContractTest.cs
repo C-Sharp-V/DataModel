@@ -14,7 +14,7 @@ internal class MemberContractTest
         Precondition Precondition = Sample.CreatePrecondition();
         Postcondition Postcondition = Sample.CreatePostcondition();
         FullTypeName Exception = Sample.CreateFullTypeName();
-        MemberContract Instance = new([Precondition], [Postcondition], [Exception], NoThrow: false);
+        MemberContract Instance = new([Precondition], [Postcondition], [Exception], ThrowBehavior.MayThrow);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Preconditions, Has.Length.EqualTo(1));
@@ -23,16 +23,16 @@ internal class MemberContractTest
         Assert.That(Instance.Postconditions[0], Is.SameAs(Postcondition));
         Assert.That(Instance.Exceptions, Has.Length.EqualTo(1));
         Assert.That(Instance.Exceptions[0], Is.SameAs(Exception));
-        Assert.That(Instance.NoThrow, Is.False);
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.MayThrow));
     }
 
     [Test]
     public void TestNoValidation()
     {
-        MemberContract Instance = new([], [], [Sample.CreateFullTypeName()], NoThrow: true);
+        MemberContract Instance = new([], [], [Sample.CreateFullTypeName()], ThrowBehavior.NoThrow);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Instance.NoThrow, Is.True);
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
         Assert.That(Instance.Exceptions, Has.Length.EqualTo(1));
     }
 
@@ -42,7 +42,7 @@ internal class MemberContractTest
         Precondition Precondition = Sample.CreatePrecondition();
         Postcondition Postcondition = Sample.CreatePostcondition();
         FullTypeName Exception = Sample.CreateFullTypeName();
-        MemberContract Instance = new([Precondition, Precondition], [Postcondition, Postcondition], [Exception, Exception], NoThrow: false);
+        MemberContract Instance = new([Precondition, Precondition], [Postcondition, Postcondition], [Exception, Exception], ThrowBehavior.Unspecified);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Preconditions, Has.Length.EqualTo(2));
@@ -53,7 +53,7 @@ internal class MemberContractTest
     [Test]
     public void TestDefaultCollections()
     {
-        MemberContract Instance = new(Preconditions: default, Postconditions: default, Exceptions: default, NoThrow: false);
+        MemberContract Instance = new(Preconditions: default, Postconditions: default, Exceptions: default, ThrowBehavior.Unspecified);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
         Assert.That(Instance.Preconditions.IsDefault, Is.False);
@@ -157,12 +157,21 @@ internal class MemberContractTest
     }
 
     [Test]
-    public void TestNotEqualNoThrow()
+    public void TestHashCodeOfDifferentThrowBehavior()
+    {
+        MemberContract Instance = Sample.CreateMemberContract() with { ThrowBehavior = ThrowBehavior.Unspecified };
+        MemberContract Other = Instance with { ThrowBehavior = ThrowBehavior.MayThrow };
+
+        Assert.That(Instance.GetHashCode(), Is.Not.EqualTo(Other.GetHashCode()));
+    }
+
+    [Test]
+    public void TestNotEqualThrowBehavior()
     {
         MemberContract Instance = Sample.CreateMemberContract();
-        MemberContract OtherNoThrow = Instance with { NoThrow = true };
+        MemberContract OtherThrowBehavior = Instance with { ThrowBehavior = ThrowBehavior.NoThrow };
 
-        Assert.That(Instance, Is.Not.EqualTo(OtherNoThrow));
+        Assert.That(Instance, Is.Not.EqualTo(OtherThrowBehavior));
     }
 
     [Test]
@@ -224,14 +233,14 @@ internal class MemberContractTest
     public void TestCopy()
     {
         MemberContract Instance = Sample.CreateMemberContract();
-        MemberContract Copy = Instance with { NoThrow = true };
+        MemberContract Copy = Instance with { ThrowBehavior = ThrowBehavior.NoThrow };
 
         using IDisposable Scope = Assert.EnterMultipleScope();
-        Assert.That(Copy.NoThrow, Is.True);
+        Assert.That(Copy.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
         Assert.That(Copy.Preconditions, Is.EqualTo(Instance.Preconditions));
         Assert.That(Copy.Postconditions, Is.EqualTo(Instance.Postconditions));
         Assert.That(Copy.Exceptions, Is.EqualTo(Instance.Exceptions));
-        Assert.That(Instance.NoThrow, Is.False);
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.MayThrow));
     }
 
     [Test]
@@ -243,7 +252,7 @@ internal class MemberContractTest
                 "Preconditions": [{{EmptyObject}}],
                 "Postconditions": [{{EmptyObject}}, {{EmptyObject}}],
                 "Exceptions": [{{EmptyObject}}, {{EmptyObject}}, {{EmptyObject}}],
-                "NoThrow": true
+                "ThrowBehavior": "NoThrow"
             }
             """;
 
@@ -253,7 +262,7 @@ internal class MemberContractTest
         Assert.That(Instance.Preconditions, Has.Length.EqualTo(1));
         Assert.That(Instance.Postconditions, Has.Length.EqualTo(2));
         Assert.That(Instance.Exceptions, Has.Length.EqualTo(3));
-        Assert.That(Instance.NoThrow, Is.True);
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [Test]
@@ -268,7 +277,54 @@ internal class MemberContractTest
         Assert.That(Instance.Postconditions, Is.Empty);
         Assert.That(Instance.Exceptions.IsDefault, Is.False);
         Assert.That(Instance.Exceptions, Is.Empty);
-        Assert.That(Instance.NoThrow, Is.False);
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.Unspecified));
+    }
+
+    [TestCase("\"MayThrow\"", ThrowBehavior.MayThrow)]
+    [TestCase("\"maythrow\"", ThrowBehavior.MayThrow)]
+    [TestCase("1", ThrowBehavior.NoThrow)]
+    [TestCase("\"1\"", ThrowBehavior.NoThrow)]
+    [TestCase("null", ThrowBehavior.Unspecified)]
+    [TestCase("7", (ThrowBehavior)7)]
+    public void TestDeserializeThrowBehavior(string value, ThrowBehavior expected)
+    {
+        string Json = $$"""{"ThrowBehavior":{{value}}}""";
+
+        MemberContract Instance = Sample.Deserialize<MemberContract>(Json);
+
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void TestDeserializeInvalidThrowBehavior()
+    {
+        const string ThrowBehavior = "Unknown";
+        const string Json = $$"""{"ThrowBehavior":"{{ThrowBehavior}}"}""";
+
+        Assert.That(() => Sample.Deserialize<MemberContract>(Json), Throws.TypeOf<JsonException>());
+    }
+
+    [Test]
+    public void TestDeserializeVersion6Format()
+    {
+        const string True = "true";
+        const string Json = $$"""{"NoThrow":{{True}}}""";
+
+        MemberContract Instance = Sample.Deserialize<MemberContract>(Json);
+
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.Unspecified));
+    }
+
+    [Test]
+    public void TestSerializeThrowBehavior()
+    {
+        string Json = JsonSerializer.Serialize(Sample.CreateMemberContract());
+        using JsonDocument Document = JsonDocument.Parse(Json);
+        JsonElement ThrowBehaviorElement = Document.RootElement.GetProperty(nameof(MemberContract.ThrowBehavior));
+
+        using IDisposable Scope = Assert.EnterMultipleScope();
+        Assert.That(ThrowBehaviorElement.ValueKind, Is.EqualTo(JsonValueKind.String));
+        Assert.That(ThrowBehaviorElement.GetString(), Is.EqualTo(nameof(ThrowBehavior.MayThrow)));
     }
 
     [Test]
@@ -297,7 +353,7 @@ internal class MemberContractTest
         Assert.That(Instance.Postconditions, Is.Empty);
         Assert.That(Instance.Exceptions.IsDefault, Is.False);
         Assert.That(Instance.Exceptions, Is.Empty);
-        Assert.That(Instance.NoThrow, Is.False);
+        Assert.That(Instance.ThrowBehavior, Is.EqualTo(ThrowBehavior.Unspecified));
         Assert.That(MemberContract.Empty, Is.SameAs(Instance));
     }
 
@@ -310,11 +366,11 @@ internal class MemberContractTest
     }
 
     private static MemberContract CreateWithPreconditions(ImmutableArray<Precondition> preconditions)
-        => new(preconditions, [], [], NoThrow: false);
+        => new(preconditions, [], [], ThrowBehavior.Unspecified);
 
     private static MemberContract CreateWithPostconditions(ImmutableArray<Postcondition> postconditions)
-        => new([], postconditions, [], NoThrow: false);
+        => new([], postconditions, [], ThrowBehavior.Unspecified);
 
     private static MemberContract CreateWithExceptions(ImmutableArray<FullTypeName> exceptions)
-        => new([], [], exceptions, NoThrow: false);
+        => new([], [], exceptions, ThrowBehavior.Unspecified);
 }

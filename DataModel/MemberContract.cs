@@ -10,20 +10,20 @@ using System.Linq;
 /// <param name="Preconditions">The list of the method or accessor preconditions.</param>
 /// <param name="Postconditions">The list of the method or accessor postconditions.</param>
 /// <param name="Exceptions">The list of exceptions the method or accessor can throw, other than through its preconditions. It can contain exceptions that are also listed in <paramref name="Preconditions"/>.</param>
-/// <param name="NoThrow"><see langword="true"/> if the method or accessor is known not to throw exceptions other than those associated with preconditions; otherwise, <see langword="false"/>.</param>
+/// <param name="ThrowBehavior">Whether the method or accessor can throw exceptions other than those associated with preconditions.</param>
 /// <invariant condition="!Preconditions.IsDefault">The list of preconditions is never the default value.</invariant>
 /// <invariant condition="!Postconditions.IsDefault">The list of postconditions is never the default value.</invariant>
 /// <invariant condition="!Exceptions.IsDefault">The list of exceptions is never the default value.</invariant>
 public record MemberContract(ImmutableArray<Precondition> Preconditions,
                              ImmutableArray<Postcondition> Postconditions,
                              ImmutableArray<FullTypeName> Exceptions,
-                             bool NoThrow)
+                             ThrowBehavior ThrowBehavior)
 {
     #region Init
     /// <summary>
     /// Gets the empty instance, with all members set to their default value.
     /// </summary>
-    public static MemberContract Empty { get; } = new([], [], [], NoThrow: false);
+    public static MemberContract Empty { get; } = new([], [], [], ThrowBehavior.Unspecified);
     #endregion
 
     #region Properties
@@ -51,7 +51,7 @@ public record MemberContract(ImmutableArray<Precondition> Preconditions,
            Preconditions.SequenceEqual(other.Preconditions) &&
            Postconditions.SequenceEqual(other.Postconditions) &&
            Exceptions.SequenceEqual(other.Exceptions) &&
-           NoThrow == other.NoThrow;
+           ThrowBehavior == other.ThrowBehavior;
 
     /// <inheritdoc/>
     public override int GetHashCode()
@@ -59,6 +59,6 @@ public record MemberContract(ImmutableArray<Precondition> Preconditions,
                             SequenceHash.Combine(Preconditions),
                             SequenceHash.Combine(Postconditions),
                             SequenceHash.Combine(Exceptions),
-                            NoThrow);
+                            ThrowBehavior);
     #endregion
 }

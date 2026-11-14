@@ -49,7 +49,7 @@ internal class MethodContractTest
     public void TestNoValidation()
     {
         FullMemberName InheritDoc = Sample.CreateFullMemberName();
-        MemberContract Contract = Sample.CreateMemberContract() with { NoThrow = true };
+        MemberContract Contract = Sample.CreateMemberContract() with { ThrowBehavior = ThrowBehavior.NoThrow };
         MethodContract Instance = new(string.Empty, InheritDoc, Contract);
 
         using IDisposable Scope = Assert.EnterMultipleScope();
@@ -164,7 +164,7 @@ internal class MethodContractTest
                     "Preconditions": [{{EmptyObject}}],
                     "Postconditions": [{{EmptyObject}}, {{EmptyObject}}],
                     "Exceptions": [{{EmptyObject}}, {{EmptyObject}}, {{EmptyObject}}],
-                    "NoThrow": true
+                    "ThrowBehavior": "NoThrow"
                 }
             }
             """;
@@ -177,7 +177,7 @@ internal class MethodContractTest
         Assert.That(Instance.Contract.Preconditions, Has.Length.EqualTo(1));
         Assert.That(Instance.Contract.Postconditions, Has.Length.EqualTo(2));
         Assert.That(Instance.Contract.Exceptions, Has.Length.EqualTo(3));
-        Assert.That(Instance.Contract.NoThrow, Is.True);
+        Assert.That(Instance.Contract.ThrowBehavior, Is.EqualTo(ThrowBehavior.NoThrow));
     }
 
     [Test]

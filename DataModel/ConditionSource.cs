@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 /// <summary>
 /// Specifies where a precondition, a postcondition or an invariant comes from.
 /// </summary>
-[JsonConverter(typeof(ConditionSourceJsonConverter))]
+[JsonConverter(typeof(EnumJsonConverter<ConditionSource>))]
 public enum ConditionSource
 {
     /// <summary>
