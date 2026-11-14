@@ -283,7 +283,7 @@ A method or a property whose `InheritDoc` member is not `null` inherits the cont
 The effective contract is the `MemberContract` object whose members are:
 + `Preconditions`: the preconditions of the local contract if it has at least one, and the preconditions of the inherited contract otherwise.
 + `Postconditions`: the postconditions of the inherited contract, followed by those of the local contract.
-+ `Exceptions`: the exceptions of the inherited contract, followed by those of the local contract.
++ `Exceptions`: the exceptions of the local contract if its `ThrowBehavior` member is `ThrowBehavior.NoThrow`, and the exceptions of the inherited contract, followed by those of the local contract, otherwise.
 + `ThrowBehavior`: the `ThrowBehavior` of the local contract if it is not `ThrowBehavior.Unspecified`, and the `ThrowBehavior` of the inherited contract otherwise.
 
 A missing local contract, such as a `null` accessor contract, is handled as `MemberContract.Empty`. A missing inherited contract, such as an inherited member that has no contract, is handled as `MemberContract.Empty` as well. As a result, a member whose local contract is `MemberContract.Empty` has the inherited contract as its effective contract.
@@ -292,7 +292,9 @@ The effective contract of a member whose `InheritDoc` member is `null` is its ow
 
 Note: the effective contract is calculated by code that uses the data model. This section states the rules of the calculation, and the data model does not enforce them.
 
-Note: the effective contract is invalid if its `ThrowBehavior` member is `ThrowBehavior.NoThrow` and its `Exceptions` member is not empty, as described in the [Member Contract Description](#member-contract-description) section. This happens when the inherited contract is `ThrowBehavior.NoThrow` and the local contract has exceptions but a `ThrowBehavior` member equal to `ThrowBehavior.Unspecified`, or when the local contract is `ThrowBehavior.NoThrow` and the inherited contract has exceptions. Such a combination of an inherited and a local contract is invalid, but the data model does not check this.
+Note: the effective contract is invalid if its `ThrowBehavior` member is `ThrowBehavior.NoThrow` and its `Exceptions` member is not empty, as described in the [Member Contract Description](#member-contract-description) section. With valid inherited and local contracts, this happens only when the inherited contract is `ThrowBehavior.NoThrow` and the local contract has exceptions but a `ThrowBehavior` member equal to `ThrowBehavior.Unspecified`. Such a combination of an inherited and a local contract is invalid, but the data model does not check this.
+
+Note: a local contract whose `ThrowBehavior` member is `ThrowBehavior.NoThrow` removes the inherited exceptions, since a member can throw fewer exceptions than the inherited member, as it can make the postconditions stronger. For example, an override of a method whose documentation lists `IOException`, and that never performs I/O, can inherit the documentation and state that it does not throw. Its effective contract has no exceptions, and is valid. The local contract itself has no exceptions, otherwise it is invalid.
 
 Note: the conditions of each contract refer to the parameters with the names of the member that states them. A member can give its parameters names that differ from those of the inherited member, such as an override that renames a parameter. Code that combines the contracts must match parameters by position, not by name.
 
