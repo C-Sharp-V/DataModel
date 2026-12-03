@@ -14,7 +14,7 @@
         <Product />
         <Title>C#V DataModel</Title>
         <Description>The data model used in C#V components.</Description>
-        <Copyright>Copyright © 2026 David Le Bansais</Copyright>
+        <Copyright>Copyright © 2026 C-Sharp-V</Copyright>
         <AssemblyVersion>7.0.0.12</AssemblyVersion>
         <FileVersion>7.0.0.12</FileVersion>
         <RepositoryUrl>https://github.com/C-Sharp-V/DataModel</RepositoryUrl>
@@ -34,6 +34,7 @@
         <PackageIcon>package-icon.png</PackageIcon>
         <PackageReadmeFile>README-short.md</PackageReadmeFile>
         <PackageTags>C#V;datamodel;verification</PackageTags>
+        <Configurations>Debug;Release;Verification</Configurations>
     </PropertyGroup>
 
     <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">
@@ -85,11 +86,22 @@
         <PackageReference Include="System.Text.Json" Version="8.0.6" Condition="'$(TargetFramework)'=='netstandard2.0'" />
     </ItemGroup>
 
+    <!-- Disable verification
+    <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64' And '$(TargetFramework)'!='netstandard2.0'">
+        <CawdVerify>true</CawdVerify>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="C-Sharp-V.Verification" Version="1.2.0" PrivateAssets="all" />
+    </ItemGroup>
+    -->
+    
     <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SolutionDir)'!='*Undefined*' And '$(DesignTimeBuild)'!='true'">
         <ItemGroup>
             <PackageLibFile Include="$(TargetDir)$(TargetName).dll" />
             <PackageLibFile Include="$(TargetDir)$(TargetName).xml" />
             <PackageLibFile Include="$(TargetDir)$(TargetName).pdb" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" />
+            <PackageLibFile Include="$(TargetDir)$(TargetName).pdb" Condition="'$(Configuration)|$(Platform)'=='Verification|x64'" />
             <PackageLibFile Include="$(PkgMicrosoft_Bcl_HashCode)\lib\netstandard2.0\Microsoft.Bcl.HashCode.dll" Condition="'$(TargetFramework)'=='netstandard2.0'" />
         </ItemGroup>
 
