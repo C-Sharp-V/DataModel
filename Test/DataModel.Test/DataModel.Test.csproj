@@ -20,6 +20,7 @@
         <AnalysisLevel>latest-all</AnalysisLevel>
         <CodeAnalysisTreatWarningsAsErrors>true</CodeAnalysisTreatWarningsAsErrors>
         <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+        <Configurations>Debug;Release;Verification</Configurations>
     </PropertyGroup>
 
     <ItemGroup>
