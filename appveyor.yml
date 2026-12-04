@@ -121,20 +121,20 @@ deploy:
       branch: deployment
       configuration: Debug
   - provider: NuGet
-    server: https://nuget.pkg.github.com/dlebansais/index.json
-    symbol_server: https://nuget.pkg.github.com/dlebansais/index.json
+    server: https://nuget.pkg.github.com/C-Sharp-V/index.json
+    symbol_server: https://nuget.pkg.github.com/C-Sharp-V/index.json
     artifact: $(APPVEYOR_PROJECT_NAME)-Package-Debug
-    username: dlebansais
+    username: C-Sharp-V
     api_key:
       secure: 7DLdeObgZf+PG3CwBCFWr2UvW6IFBF4Lwa0SUxFeQbkWr6DJSwNPFDwuKXgX8Wfy
     on:
       branch: deployment
       configuration: Debug
   - provider: NuGet
-    server: https://nuget.pkg.github.com/dlebansais/index.json
+    server: https://nuget.pkg.github.com/C-Sharp-V/index.json
     artifact: $(APPVEYOR_PROJECT_NAME)-Package-Release
     skip_symbols: true
-    username: dlebansais
+    username: C-Sharp-V
     api_key:
       secure: 7DLdeObgZf+PG3CwBCFWr2UvW6IFBF4Lwa0SUxFeQbkWr6DJSwNPFDwuKXgX8Wfy
     on:
