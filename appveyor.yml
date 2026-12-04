@@ -28,7 +28,7 @@ environment:
   PACKAGE_PREFIX: C-Sharp-V
   # GitHub token, the same as the release deployments below, used to start the nuget.org publishing workflow.
   GITHUB_DEPLOY_TOKEN:
-    secure: wGFKd2yoaaq7+B6Evl2OZeePPHUzTDlYnDf7DCH26mJZc/nrYGjQ5XGiTZfTWmvW
+    secure: njjp0GRbeBE1fyu4pSLWjSUBpLDHcEznQ8Y/Vp42cZTSbm/zhNIVEIUzJStXjnTYWxXzkDkUAbK3TjjzZ1P3MdW9BD2PDj6M9AvugsTCBC4i6dymLxFER5l970AKyPqI
 
 matrix:
 # set this flag to immediately finish build once one of the jobs fails.
