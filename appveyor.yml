@@ -5,7 +5,6 @@ branches:
   only:
     - master
     - deployment
-    - test-ci
 
 # Do not build on tags
 skip_tags: true
@@ -85,10 +84,10 @@ before_test:
     printf "powershell $ErrorActionPreference = 'Stop'; $stryker_summary = Get-Content ./reports/mutation-report.md -Raw ; Write-Output $stryker_summary ; $pattern = 'The final mutation score is 100' ; if ($stryker_summary -NotMatch $pattern) { exit -1 }\n" >> after-test.bat
 
 test_script:
-  - if '%APPVEYOR_REPO_BRANCH%' == 'test-ci' call run-tests.bat
+  - if '%APPVEYOR_REPO_BRANCH%' == 'master' call run-tests.bat
 
 after_test:
-  - if '%APPVEYOR_REPO_BRANCH%' == 'test-ci' call after-test.bat
+  - if '%APPVEYOR_REPO_BRANCH%' == 'master' call after-test.bat
 
 artifacts:
   - path: $(PACKAGE_PREFIX).$(APPVEYOR_PROJECT_NAME)-Debug.*.nupkg
