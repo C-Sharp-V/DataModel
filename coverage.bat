@@ -2,8 +2,6 @@
 
 setlocal
 
-call "%~dp0..\..\Certification\set_tokens.bat"
-
 set PROJECTNAME=DataModel
 set TESTPROJECTNAME=%PROJECTNAME%.Test
 set PLATFORM=x64
