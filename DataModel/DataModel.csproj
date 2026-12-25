@@ -86,15 +86,13 @@
         <PackageReference Include="System.Text.Json" Version="8.0.6" Condition="'$(TargetFramework)'=='netstandard2.0'" />
     </ItemGroup>
 
-    <!-- Disable verification
     <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Verification|x64' And '$(TargetFramework)'!='netstandard2.0'">
         <CawdVerify>true</CawdVerify>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="C-Sharp-V.Verification" Version="1.2.0" PrivateAssets="all" />
+        <PackageReference Include="C-Sharp-V.Verification" Version="1.2.5" PrivateAssets="all" />
     </ItemGroup>
-    -->
     
     <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(SolutionDir)'!='*Undefined*' And '$(DesignTimeBuild)'!='true'">
         <ItemGroup>
